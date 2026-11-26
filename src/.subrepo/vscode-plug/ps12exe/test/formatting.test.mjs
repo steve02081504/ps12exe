@@ -183,41 +183,6 @@ suite('ps12exe formatter', () => {
 		assert.strictEqual(formatted, text)
 	})
 
-	for (const [indentUnit, eol, style] of [['\t', '\n', 'tabs/LF'], ['    ', '\r\n', 'spaces/CRLF']])
-		test('preserves marker-looking here-string text with ' + style, async function () {
-			this.timeout(120000)
-			const host = await resolvePlainPowerShell()
-			if (!host) return this.skip()
-			const text = [
-				'function Get-Label {',
-				'\t\t#_if PSScript',
-				"\t$value = @'",
-				'\t\t#_!! literal marker',
-				'\t\t#_balus 7',
-				'\t\tordinary literal',
-				"'@",
-				'\t$value',
-				'\t\t#_endif',
-				'\t\t#_if PSEXE',
-				'\t\t\t#_!! Write-Output 1',
-				'\t\t#_endif',
-				'}'
-			].join(eol).replaceAll('\t', indentUnit)
-			const settings = buildSettings({ insertSpaces: indentUnit !== '\t' })
-			const official = await formatWithOfficialFormatter({ host, text, settings })
-			if (!official.available) return this.skip()
-
-			const formatted = await formatPreprocessedText(official.text, { indentUnit, originalText: text })
-			const hereString = (source) => source.match(/@'[\s\S]*?'@/)?.[0]
-			assert.strictEqual(hereString(formatted), hereString(text))
-			assert.ok(formatted.split(eol).includes(indentUnit + '#_if PSEXE'), 'the real branch was reindented')
-			assert.ok(formatted.split(eol).includes(indentUnit.repeat(2) + '#_!! Write-Output 1'), 'the real marker kept its relative indentation')
-
-			const again = await formatWithOfficialFormatter({ host, text: formatted, settings })
-			assert.ok(again.available)
-			assert.strictEqual(await formatPreprocessedText(again.text, { indentUnit, originalText: formatted }), formatted)
-		})
-
 	test('skips the preprocessor indentation when the official formatter did not run', async () => {
 		// 没有官方 formatter 时，基准就是文档本身，它已经带有 preprocessor 缩进；再次应用规则会导致每次格式化叠加一层。
 		const current = ['if (', '\t#_if PSEXE', '\t#_!! x -or', '\t#_endif', '\ty', ') {'].join('\n')

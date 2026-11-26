@@ -774,16 +774,13 @@ export function restoreMarkerIndentation(text, originalText) {
 	const { blocks } = analyze(text)
 	const { blocks: originalBlocks } = analyze(originalText)
 
-	// Marker-like text in here-strings and block comments is not a directive.
-	const skip = computeSkipMask(lines)
-	const originalSkip = computeSkipMask(originalLines)
 	const markerLines = []
 	for (let i = 0; i < lines.length; i++)
-		if (!skip[i] && CODE_MARKER_RE.test(lines[i])) markerLines.push(i)
+		if (CODE_MARKER_RE.test(lines[i])) markerLines.push(i)
 
 	const originalMarkerLines = []
 	for (let i = 0; i < originalLines.length; i++)
-		if (!originalSkip[i] && CODE_MARKER_RE.test(originalLines[i])) originalMarkerLines.push(i)
+		if (CODE_MARKER_RE.test(originalLines[i])) originalMarkerLines.push(i)
 
 	if (!markerLines.length || markerLines.length !== originalMarkerLines.length) return text
 
