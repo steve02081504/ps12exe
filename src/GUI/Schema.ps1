@@ -210,6 +210,8 @@ function Get-GUISchema {
 						Key    = 'Modes'
 						Label  = 'Group.Modes'
 						Fields = @(
+							@{ Path = 'CheckOnly'; Kind = 'Bool'; Default = $false }
+							@{ Path = 'Build.SyntaxVersion'; Kind = 'ChoiceEdit'; Choices = @('', '2.0', '5.1', '7'); Default = ''; EnabledWhen = { param($UIData) $UIData.CheckOnly } }
 							@{ Path = 'PreprocessOnly'; Kind = 'Bool'; Default = $false }
 							@{ Path = 'Golf'; Kind = 'Bool'; Default = $false }
 							@{ Path = 'Sandbox'; Kind = 'Bool'; Default = $false }

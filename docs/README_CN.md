@@ -152,7 +152,7 @@ help       : 显示此帮助信息。
         [-Resources @{Icon='<文件名|url>'; Title='<标题>'; Description='<简介>'; Company='<公司>';
         Product='<产品>'; Copyright='<版权>'; Trademark='<水印>'; Version='<版本>'}]
         [-Signing @{Certificate='<PFX文件路径>'; Password='<PFX密码>'; Thumbprint='<证书指纹>'; Timestamp='<时间戳服务器>'}]
-        [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<语言代码>'] [-ConfigFile] [-help]
+        [-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<语言代码>'] [-ConfigFile] [-help]
 ```
 
 ```text
@@ -177,6 +177,7 @@ Os               : 操作系统集成选项的哈希表。支持的键：
                    LongPaths        : 如果在OS上启用，启用长路径（> 260个字符）（仅适用于Windows 10或更高版本）。
                    Virtualize       : 已激活应用程序虚拟化（强制x86运行时）。
 Build            : 构建选项的哈希表。支持的键：
+                   SyntaxVersion    : CheckOnly 使用的已安装 PowerShell 版本（如 5、5.1 或 7），默认使用当前宿主。
                    Target           : 目标运行时版本，默认为 'Framework4.0'，支持 'Framework2.0' 与 'Core'；'Core' 编译为 PowerShell Core (.NET) 可执行程序（需要编译机与目标机都装有 PowerShell Core 与 .NET，且产物体积大很多）。
                    Platform         : 仅为特定运行时编译。可能的值为 'AnyCpu'、'x64'、'x86' 和 'arm64'（arm64 仅对 'Core' 有效）。
                    Apartment        : 'STA'（单线程单元）或 'MTA'（多线程单元）模式。
@@ -200,6 +201,7 @@ Build            : 构建选项的哈希表。支持的键：
                    DllExports       : 原生 DLL 导出数组（等价于脚本里的 #_DllExport）：每项为 @{funcName=...; returnType=...; params=@(@{type=...;name=...})}；仅 Framework4.0 + x86/x64 生效，AnyCPU 会自动选择位数并告警，arm64/Framework2.0/Core 直接报错。访客模式下被禁用。
 Resources        : 编译的可执行文件的版本资源哈希表（Icon、Title、Description、Company、Product、Copyright、Trademark、Version）。Icon 可以是图标文件路径或URL；对 .exe/.dll 可用 ,<索引> 指定资源图标（默认 0），如 shell32.dll,3。
 Signing          : 编译的可执行文件的代码签名选项哈希表（Certificate、Password、Thumbprint、Timestamp）。必须指定 Certificate 或 Thumbprint 之一。
+CheckOnly        : 检查预处理后的语法，对未知命令发出警告，不编译。优先于 PreprocessOnly。
 PreprocessOnly   : 预处理输入脚本并在不编译的情况下返回它。
 Golf             : 启用golf模式，添加缩写和常用函数。
 Sandbox          : 在额外的保护下编译脚本，避免本机文件被访问。

@@ -55,26 +55,27 @@
 			inputFile      = "编译文件"
 			outputFile     = "输出文件"
 			Build          = @{
-				Target     = "目标运行时"
-				Platform   = "平台"
-				Apartment  = "线程模型"
-				Culture    = "区域"
-				Options    = "编译参数"
-				KeepSource = "生成调试信息"
-				Minify     = "最小化脚本"
-				TempDir    = "临时目录"
-				ConstEval  = @{
+				SyntaxVersion = "语法版本"
+				Target        = "目标运行时"
+				Platform      = "平台"
+				Apartment     = "线程模型"
+				Culture       = "区域"
+				Options       = "编译参数"
+				KeepSource    = "生成调试信息"
+				Minify        = "最小化脚本"
+				TempDir       = "临时目录"
+				ConstEval     = @{
 					Enabled = "启用常量求值"
 					Timeout = "常量求值超时"
 				}
-				DllExports = @{
+				DllExports    = @{
 					Label      = "原生 DLL 导出"
 					Help       = "原生 DLL 导出数组（等价于脚本里的 #_DllExport）：每项为 @{funcName=...; returnType=...; params=@(@{type=...;name=...})}。仅 Framework4.0 + x86/x64 生效；AnyCPU 会自动选择位数并告警；arm64/Framework2.0/Core 直接报错。访客模式下被禁用。"
 					FuncName   = "函数名"
 					ReturnType = "返回类型"
 					Params     = "参数"
 				}
-				Core       = @{
+				Core          = @{
 					Backend                = "后端"
 					TargetOs               = "目标系统"
 					TargetFramework        = "目标框架"
@@ -124,6 +125,7 @@
 				Thumbprint  = "指纹"
 				Timestamp   = "时间戳服务器"
 			}
+			CheckOnly      = "仅检查"
 			PreprocessOnly = "仅预处理"
 			Golf           = "Golf 模式"
 			Sandbox        = "沙盒模式"
@@ -222,7 +224,7 @@
 	[-Resources @{Icon='<文件名|url>'; Title='<标题>'; Description='<简介>'; Company='<公司>';
 	Product='<产品>'; Copyright='<版权>'; Trademark='<水印>'; Version='<版本>'}]
 	[-Signing @{Certificate='<PFX文件路径>'; Password='<PFX密码>'; Thumbprint='<证书指纹>'; Timestamp='<时间戳服务器>'}]
-	[-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<语言代码>'] [-ConfigFile] [-help]"
+	[-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<语言代码>'] [-ConfigFile] [-help]"
 		PrarmsData = [ordered]@{
 			input          = "PowerShell 脚本文件内容的字符串，与 ``-Content`` 相同。"
 			inputFile      = "要转换为可执行文件的 PowerShell 脚本路径或 URL（文件须为 UTF-8 或 UTF-16 编码）。"
@@ -247,19 +249,20 @@
 				Virtualize = "已激活应用程序虚拟化（强制 x86 运行时）。"
 			}
 			Build          = [ordered]@{
-				Target     = "目标运行时版本，默认为 ``'Framework4.0'``，支持 ``'Framework2.0'`` 与 ``'Core'``；``'Core'`` 编译为 PowerShell Core (.NET) 可执行程序（需要编译机与目标机都装有 PowerShell Core 与 .NET，且产物体积大很多）。"
-				Platform   = "仅为特定运行时编译。可能的值为 ``'AnyCpu'``、``'x64'``、``'x86'`` 和 ``'arm64'``（arm64 仅对 ``'Core'`` 有效）。"
-				Apartment  = "``'STA'``（单线程单元）或 ``'MTA'``（多线程单元）模式。"
-				Culture    = "编译的可执行文件的文化。如果未指定，则为当前用户文化。"
-				Options    = "额外的编译器选项（参见 ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``）。"
-				KeepSource = "创建有助于调试的信息。"
-				Minify     = "在编译之前缩小脚本的脚本块。"
-				TempDir    = "存储临时文件的目录（默认为 ``%temp%`` 中随机生成的临时目录）。"
-				ConstEval  = [ordered]@{
+				SyntaxVersion = "CheckOnly 使用的已安装 PowerShell 版本（如 5、5.1 或 7），默认使用当前宿主。"
+				Target        = "目标运行时版本，默认为 ``'Framework4.0'``，支持 ``'Framework2.0'`` 与 ``'Core'``；``'Core'`` 编译为 PowerShell Core (.NET) 可执行程序（需要编译机与目标机都装有 PowerShell Core 与 .NET，且产物体积大很多）。"
+				Platform      = "仅为特定运行时编译。可能的值为 ``'AnyCpu'``、``'x64'``、``'x86'`` 和 ``'arm64'``（arm64 仅对 ``'Core'`` 有效）。"
+				Apartment     = "``'STA'``（单线程单元）或 ``'MTA'``（多线程单元）模式。"
+				Culture       = "编译的可执行文件的文化。如果未指定，则为当前用户文化。"
+				Options       = "额外的编译器选项（参见 ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``）。"
+				KeepSource    = "创建有助于调试的信息。"
+				Minify        = "在编译之前缩小脚本的脚本块。"
+				TempDir       = "存储临时文件的目录（默认为 ``%temp%`` 中随机生成的临时目录）。"
+				ConstEval     = [ordered]@{
 					Enabled = "声明本脚本不是常量，跳过常量求值。"
 					Timeout = "声明本次常量求值已超时，直接按超时回退。"
 				}
-				Core       = [ordered]@{
+				Core          = [ordered]@{
 					Backend                = "Core 可执行文件获取 PowerShell 的方式。``'Shared'``（默认）从目标机的 pwsh 安装中解析，产物很小；``'Bundled'`` 会打包 PowerShell SDK（``Microsoft.PowerShell.SDK``），目标机无需 pwsh，并可使用 SelfContained/Trimmed/ReadyToRun/InvariantGlobalization/Aot，代价是产物体积大很多。"
 					TargetOs               = "Core 可执行文件的目标操作系统：``'Windows'``、``'Linux'`` 或 ``'MacOS'``（默认为构建机所在系统）。GUI/窗口化输出仅在 ``'Windows'`` 下实现。"
 					TargetFramework        = "Core 可执行文件的目标 .NET 框架名字对象（例如 ``'net8.0'``）。默认为构建机的运行时（Shared）或映射到 ``PowerShellVersion`` 的框架（Bundled）。"
@@ -272,7 +275,7 @@
 					InvariantGlobalization = "使用固定区域设置，从自包含构建中移除 ICU 库（仅 Bundled 后端）。依赖特定区域的格式可能失效。"
 					Aot                    = "实验性的 Native AOT 编译，生成无 JIT 的二进制（仅 Bundled 后端；需要 ``SelfContained``）。PowerShell 使用的大量反射可能破坏部分脚本。"
 				}
-				DllExports = "原生 DLL 导出数组（等价于脚本里的 #_DllExport）：每项为 @{funcName=...; returnType=...; params=@(@{type=...;name=...})}；仅 Framework4.0 + x86/x64 生效，AnyCPU 会自动选择位数并告警，arm64/Framework2.0/Core 直接报错。访客模式下被禁用。"
+				DllExports    = "原生 DLL 导出数组（等价于脚本里的 #_DllExport）：每项为 @{funcName=...; returnType=...; params=@(@{type=...;name=...})}；仅 Framework4.0 + x86/x64 生效，AnyCPU 会自动选择位数并告警，arm64/Framework2.0/Core 直接报错。访客模式下被禁用。"
 			}
 			Resources      = [ordered]@{
 				Icon        = "可执行文件的图标；可以是图标文件路径或 URL。对 .exe/.dll 可用 ,<索引> 选择资源图标（默认 0），如 shell32.dll,3。"
@@ -290,6 +293,7 @@
 				Thumbprint  = "证书指纹；必须指定 ``Certificate`` 或 ``Thumbprint`` 之一。"
 				Timestamp   = "代码签名使用的时间戳服务器 URL。"
 			}
+			CheckOnly      = "检查预处理后的语法，对未知命令发出警告，不编译。优先于 PreprocessOnly。"
 			PreprocessOnly = "预处理输入脚本并在不编译的情况下返回它"
 			Golf           = "启用golf模式，添加缩写和常用函数"
 			Sandbox        = "在额外保护下编译脚本，阻止访问本机文件。"
@@ -371,6 +375,8 @@ ps12exeGUI [[-PS1File] '<脚本文件>'] [-Locale '<语言代码>'] [-UIMode 'Da
 		PreprocessDone                            = "预处理输入脚本完成"
 		PreprocessedScriptSize                    = "预处理脚本 -> {0}字节"
 		PreprocessScriptDone                      = "预处理{0}完成"
+		SyntaxCheckPassed                         = "PowerShell {0} 语法检查通过。"
+		SyntaxVersionUnavailable                  = "PowerShell 版本 {0} 无效或不可用。"
 		PreprocessOnlyDone                        = "预处理完成"
 		PreprocessUnknownIfCondition              = "未知条件：{0}`n假定为 false."
 		PreprocessNestedIfDeadCode                = "嵌套的 #_if {0} 位于 #_if {1} 内：外层条件已决定该分支，另一支是死代码。"

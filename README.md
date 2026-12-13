@@ -66,6 +66,17 @@ ps12exeGUI
 ### Console mode
 
 ```powershell
+ps12exe .\source.ps1 -CheckOnly
+ps12exe .\source.ps1 -CheckOnly -Build @{ SyntaxVersion = '5.1' }
+```
+
+`-CheckOnly` checks the preprocessed script before minification, constant evaluation or compilation. It takes precedence over `-PreprocessOnly`. Use trusted inputs because preprocessing can read includes and command discovery can load modules.
+
+The default parser is the current host. A major version such as `7` accepts any installed minor version in that series. Use a string such as `'5.1'` to require a specific minor version. The checker looks for matching hosts on PATH and verifies the actual version. PowerShell 2.0 requires the legacy engine and supports syntax checks only.
+
+`$LASTEXITCODE` is 0 on success, 1 for preprocessing or syntax errors and 2 for an unavailable version or missing input. Unknown commands produce warnings. For CI, use `pwsh -NoProfile -File ./ps12exe.ps1 ./source.ps1 -CheckOnly` or call `exit $LASTEXITCODE` after the module command.
+
+```powershell
 ps12exe .\source.ps1 .\target.exe
 ```
 

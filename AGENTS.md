@@ -14,7 +14,7 @@
 
 ## 参数 API 约定（重要）
 
-- 对外统一使用对象式参数：`-App @{…}`、`-Os @{…}`、`-Build @{…}`、`-Resources @{…}`、`-Signing @{…}`，外加模式开关 `-PreprocessOnly -Golf -Sandbox -NoUpdateCheck -Quiet -Locale -ConfigFile -help`。
+- 对外统一使用对象式参数：`-App @{…}`、`-Os @{…}`、`-Build @{…}`、`-Resources @{…}`、`-Signing @{…}`，外加模式开关 `-CheckOnly -PreprocessOnly -Golf -Sandbox -NoUpdateCheck -Quiet -Locale -ConfigFile -help`。
 - Core 目标的 .NET/PowerShell 打包选项集中在 `Build.Core` 嵌套对象（`Backend='Shared'|'Bundled'`、`TargetOs`、`TargetFramework`、`PowerShellVersion`、`SingleFile`、`SelfContained`、`Trimmed`、`TrimMode`、`ReadyToRun`、`InvariantGlobalization`、`Aot`）；`Backend='Shared'` 用目标机 pwsh 解析 SMA，`Bundled` 打包 `Microsoft.PowerShell.SDK` 以支持 self-contained/trim/AOT。`arm64` 只对 Core 有效。Core 会按脚本内容自动打开 `UseWindowsForms`/`UseWPF`，用到 `Add-Type` 时随产物带 `$PSHOME\ref`（细节见 [docs/dev/compiler-internals.md](docs/dev/compiler-internals.md#core-gui-and-addtype)）。
 - **行为型开关只允许改名/归类，不允许删除**；新增参数优先放进最贴近的对象里。
 - `App.DarkMode`（`Auto`/`On`/`Off`，默认 `Auto`）：windowed 产物的 WinForms 深色适配，编译期定死（`Off` 时整段暗色代码不编译）；`Auto` 实时跟随系统深浅切换（`WM_SETTINGCHANGE`），消除首帧闪白、内置对话框（MessageBox/Input/Choice/ReadKey/Progress）的深色与原生对齐、uxtheme 序号等实现与局限见 [docs/dev/compiler-internals.md](docs/dev/compiler-internals.md#darkmode)。

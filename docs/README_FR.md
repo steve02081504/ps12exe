@@ -152,7 +152,7 @@ help       : Affiche cette aide.
         [-Resources @{Icon='<nom_de_fichier|url>'; Title='<titre>'; Description='<description>'; Company='<société>';
         Product='<produit>'; Copyright='<copyright>'; Trademark='<marque_déposée>'; Version='<version>'}]
         [-Signing @{Certificate='<chemin du fichier PFX>'; Password='<mot de passe PFX>'; Thumbprint='<empreinte du certificat>'; Timestamp='<serveur d'horodatage>'}]
-        [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<code_de_langue>'] [-ConfigFile] [-help]
+        [-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<code_de_langue>'] [-ConfigFile] [-help]
 ```
 
 ```text
@@ -177,6 +177,7 @@ Os               : Table de hachage des options d'intégration au système d'exp
                    LongPaths        : Active les chemins longs (> 260 caractères) si activé sur l'OS (ne fonctionne qu'avec Windows 10 ou plus récent).
                    Virtualize       : La virtualisation de l'application est activée (force le runtime x86).
 Build            : Table de hachage des options de compilation. Clés prises en charge :
+                   SyntaxVersion    : Version installée de PowerShell pour CheckOnly (5, 5.1 ou 7). Par défaut, utilise l’hôte actuel.
                    Target           : Version du runtime cible, par défaut 'Framework4.0', prend également en charge 'Framework2.0' et 'Core'. 'Core' produit un exécutable PowerShell Core (.NET) (nécessite PowerShell Core et .NET sur les machines de compilation et cible ; le résultat est bien plus volumineux).
                    Platform         : Compile uniquement pour un runtime spécifique. Les valeurs possibles sont 'AnyCpu', 'x64', 'x86' et 'arm64' (arm64 n'est valide que pour 'Core').
                    Apartment        : Mode 'Appartement à un seul thread' ou 'Appartement à plusieurs threads'.
@@ -200,6 +201,7 @@ Build            : Table de hachage des options de compilation. Clés prises en 
                    DllExports       : Tableau d'exports DLL natifs (équivalent à #_DllExport dans le script) : chaque élément est @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Ne fonctionne qu'avec Framework4.0 + x86/x64 ; AnyCPU choisit automatiquement l'architecture et avertit ; arm64/Framework2.0/Core échouent. Désactivé en mode Sandbox.
 Resources        : Table de hachage des ressources de version intégrées à l'exécutable (Icon, Title, Description, Company, Product, Copyright, Trademark, Version). Icon peut être un chemin de fichier ou une URL. Pour un .exe/.dll, ajoutez ,<index> pour choisir une icône de ressource (0 par défaut), par ex. shell32.dll,3.
 Signing          : Table de hachage des options de signature de code (Certificate, Password, Thumbprint, Timestamp). Vous devez spécifier Certificate ou Thumbprint.
+CheckOnly        : Vérifie la syntaxe après prétraitement et signale les commandes inconnues sans compiler. Prioritaire sur PreprocessOnly.
 PreprocessOnly   : Prétraite le script d'entrée et le retourne sans compilation.
 Golf             : Activer le mode golf, ajoute des abreviations et des fonctions courantes au script.
 Sandbox          : Compile le script avec une protection supplémentaire, évite l'accès aux fichiers natifs.

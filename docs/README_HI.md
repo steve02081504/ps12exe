@@ -152,7 +152,7 @@ help       : इस मदद सूचना को दिखाएँ।
         [-Resources @{Icon='<फ़ाइल नाम|url>'; Title='<शीर्षक>'; Description='<सारांश>'; Company='<कंपनी>';
         Product='<उत्पाद>'; Copyright='<कॉपीराइट>'; Trademark='<नामकरण>'; Version='<संस्करण>'}]
         [-Signing @{Certificate='<PFX फ़ाइल पथ>'; Password='<PFX पासवर्ड>'; Thumbprint='<प्रमाणपत्र फ़िंगरप्रिंट>'; Timestamp='<समय चिह्न सर्वर>'}]
-        [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<भाषा कोड>'] [-ConfigFile] [-help]
+        [-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<भाषा कोड>'] [-ConfigFile] [-help]
 ```
 
 ```text
@@ -177,6 +177,7 @@ Os               : ऑपरेटिंग सिस्टम एकीकर�
                    LongPaths        : यदि ऑपरेटिंग सिस्टम पर सक्षम है, तो लंबी पथ (अधिकतम 260 वर्ण) को सक्षम करें (केवल Windows 10 या इससे ऊपर के लिए)।
                    Virtualize       : ऐप्लिकेशन वर्चुअलाईजेशन सक्रिय कर दिया गया है (एक्स86 रनटाइम को प्रयोगशाला माना)।
 Build            : बिल्ड विकल्पों की हैश तालिका। समर्थित कुंजियाँ:
+                   SyntaxVersion    : CheckOnly के लिए स्थापित PowerShell संस्करण (जैसे 5, 5.1 या 7)। डिफ़ॉल्ट रूप से वर्तमान होस्ट का उपयोग होता है।
                    Target           : लक्ष्य रनटाइम संस्करण, डिफ़ॉल्ट रूप से 'Framework4.0', 'Framework2.0' और 'Core' समर्थित हैं। 'Core' PowerShell Core (.NET) निष्पादन योग्य बनाता है (कंपाइल और लक्ष्य मशीन दोनों पर PowerShell Core और .NET आवश्यक; आउटपुट बहुत बड़ा होता है)।
                    Platform         : केवल विशेष रनटाइम के लिए कॉम्पाइल करें। संभावित मान हैं 'AnyCpu', 'x64', 'x86' और 'arm64' (arm64 केवल 'Core' के लिए मान्य है)।
                    Apartment        : 'STA' या 'MTA' मॉडल।
@@ -200,6 +201,7 @@ Build            : बिल्ड विकल्पों की हैश त
                    DllExports       : नेटिव DLL निर्यात सरणी (स्क्रिप्ट में #_DllExport के समान): प्रत्येक आइटम @{funcName=...; returnType=...; params=@(@{type=...;name=...})} है। केवल Framework4.0 + x86/x64 के साथ काम करता है; AnyCPU स्वतः बिटनेस चुनता है और चेतावनी देता है; arm64/Framework2.0/Core त्रुटि देते हैं। Sandbox मोड में अक्षम।
 Resources        : संकलित एक्सीक्यूटेबल फ़ाइल में एम्बेड की गई संस्करण संसाधनों की हैश तालिका (Icon, Title, Description, Company, Product, Copyright, Trademark, Version)। Icon एक आइकन फ़ाइल पथ या URL हो सकता है। .exe/.dll के लिए ,<index> जोड़कर संसाधन आइकन चुनें (डिफ़ॉल्ट 0), जैसे shell32.dll,3।
 Signing          : कोड साइनिंग विकल्पों की हैश तालिका (Certificate, Password, Thumbprint, Timestamp)। Certificate या Thumbprint में से एक निर्दिष्ट करना आवश्यक है।
+CheckOnly        : प्रीप्रोसेसिंग के बाद बिना संकलन के सिंटैक्स जाँचें और अज्ञात कमांड की चेतावनी दें। इसे PreprocessOnly पर प्राथमिकता मिलती है।
 PreprocessOnly   : इनपुट स्क्रिप्ट को प्रीप्रोसेस करें और इसे संकलित किए बिना वापस करें।
 Golf             : गोल्फ मोड सक्षम करें, अधिकतम संख्या और सामान्य फंक्शनों को जोड़ें।
 Sandbox          : एक्सट्रा सुरक्षा के साथ स्क्रिप्ट को कॉम्पाइल करें, स्थानीय फ़ाइलों की पहुँच को टालें।

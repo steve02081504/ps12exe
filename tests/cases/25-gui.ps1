@@ -211,12 +211,13 @@ Add-Test @{
 
 		. (Join-Path $ctx.RepoRoot 'src/GUI/Schema.ps1')
 		$schema = Get-GUISchema
+		$expectedFields = $schema.Pages.Groups.Fields.Count
 		$expectedGroups = ($schema.Pages | ForEach-Object { $_.Groups.Count } | Measure-Object -Sum).Sum
 
 		Assert-True ($results.Count -ge 6) "未遍历到足够 locale：$($results.Count)"
 		foreach ($result in $results) {
 			Assert-Equal 9 $result.TabPages "$($result.Locale) 的 TabPage 数不符"
-			Assert-Equal 57 $result.Fields "$($result.Locale) 的字段控件数不符"
+			Assert-Equal $expectedFields $result.Fields "$($result.Locale) 的字段控件数不符"
 			Assert-Equal $expectedGroups $result.Groups "$($result.Locale) 的 GroupBox 数不符"
 			Assert-True ($result.Clip.Count -eq 0) "$($result.Locale) 文本被截断：`n" + ($result.Clip -join "`n")
 			Assert-True ($result.Overlap.Count -eq 0) "$($result.Locale) 控件重叠：`n" + ($result.Overlap -join "`n")

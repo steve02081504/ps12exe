@@ -52,26 +52,27 @@
 			inputFile      = "コンパイルファイル"
 			outputFile     = "出力ファイル"
 			Build          = @{
-				Target     = "ターゲットランタイム"
-				Platform   = "プラットフォーム"
-				Apartment  = "スレッドモデル"
-				Culture    = "カルチャ"
-				Options    = "コンパイルパラメータ"
-				KeepSource = "デバッグ情報"
-				Minify     = "スクリプトを最小化"
-				TempDir    = "一時ディレクトリ"
-				ConstEval  = @{
+				SyntaxVersion = "構文バージョン"
+				Target        = "ターゲットランタイム"
+				Platform      = "プラットフォーム"
+				Apartment     = "スレッドモデル"
+				Culture       = "カルチャ"
+				Options       = "コンパイルパラメータ"
+				KeepSource    = "デバッグ情報"
+				Minify        = "スクリプトを最小化"
+				TempDir       = "一時ディレクトリ"
+				ConstEval     = @{
 					Enabled = "定数評価を有効にする"
 					Timeout = "評価タイムアウト"
 				}
-				DllExports = @{
+				DllExports    = @{
 					Label      = "ネイティブ DLL エクスポート"
 					Help       = "ネイティブ DLL エクスポートの配列（スクリプトの #_DllExport と同等）：各項目は @{funcName=...; returnType=...; params=@(@{type=...;name=...})} です。Framework4.0 と x86/x64 でのみ有効です。AnyCPU はビット数を自動選択して警告します。arm64/Framework2.0/Core はエラーになります。Sandbox モードでは無効です。"
 					FuncName   = "関数名"
 					ReturnType = "戻り値の型"
 					Params     = "パラメーター"
 				}
-				Core       = @{
+				Core          = @{
 					Backend                = "バックエンド"
 					TargetOs               = "ターゲット OS"
 					TargetFramework        = "ターゲット フレームワーク"
@@ -121,6 +122,7 @@
 				Thumbprint  = "拇印"
 				Timestamp   = "タイムスタンプサーバー"
 			}
+			CheckOnly      = "チェックのみ"
 			PreprocessOnly = "前処理のみ"
 			Golf           = "Golf モード"
 			Sandbox        = "Sandbox モード"
@@ -217,7 +219,7 @@
 	[-Resources @{Icon='<ファイル名|url>'; Title='<タイトル>'; Description='<説明>'; Company='<会社>';
 	Product='<製品>'; Copyright='<著作権>'; Trademark='<商標>'; Version='<バージョン>'}]
 	[-Signing @{Certificate='<PFXファイルパス>'; Password='<PFXパスワード>'; Thumbprint='<証明書指紋>'; Timestamp='<時刻同期サーバー>'}]
-	[-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<言語コード>'] [-ConfigFile] [-help]"
+	[-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<言語コード>'] [-ConfigFile] [-help]"
 		PrarmsData = [ordered]@{
 			input          = "PowerShell スクリプトファイルの内容の文字列で、``-Content`` と同じです"
 			inputFile      = "変換元の PowerShell スクリプトのパスまたは URL（ファイルは UTF-8 または UTF-16 エンコードである必要があります）。"
@@ -242,19 +244,20 @@
 				Virtualize = "アプリケーションの仮想化が有効になっています（x86 ランタイムを強制）。"
 			}
 			Build          = [ordered]@{
-				Target     = "ターゲット ランタイム バージョン、既定値は ``'Framework4.0'``、``'Framework2.0'`` と ``'Core'`` がサポートされています。``'Core'`` は PowerShell Core (.NET) 実行可能ファイルを生成します（コンパイル機とターゲット機の両方に PowerShell Core と .NET が必要で、成果物は大幅に大きくなります）。"
-				Platform   = "特定のランタイムのみのコンパイル。可能な値は ``'AnyCpu'``、``'x64'``、``'x86'``、``'arm64'`` です（arm64 は ``'Core'`` でのみ有効）。"
-				Apartment  = "``'STA'``（シングルスレッドアパートメント）または ``'MTA'``（マルチスレッドアパートメント）モード。"
-				Culture    = "コンパイルされた実行可能ファイルのカルチャ。指定されていない場合は、現在のユーザーのカルチャです。"
-				Options    = "追加のコンパイラオプション（参照： ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``）。"
-				KeepSource = "デバッグに役立つ情報を作成します。"
-				Minify     = "コンパイル前にスクリプトを縮小するスクリプトブロック。"
-				TempDir    = "一時ファイルを保存するディレクトリ（デフォルトは ``%temp%`` にランダムに生成される一時ディレクトリ）。"
-				ConstEval  = [ordered]@{
+				SyntaxVersion = "CheckOnly で使用するインストール済みの PowerShell バージョン（例 5、5.1、7）。既定は現在のホストです。"
+				Target        = "ターゲット ランタイム バージョン、既定値は ``'Framework4.0'``、``'Framework2.0'`` と ``'Core'`` がサポートされています。``'Core'`` は PowerShell Core (.NET) 実行可能ファイルを生成します（コンパイル機とターゲット機の両方に PowerShell Core と .NET が必要で、成果物は大幅に大きくなります）。"
+				Platform      = "特定のランタイムのみのコンパイル。可能な値は ``'AnyCpu'``、``'x64'``、``'x86'``、``'arm64'`` です（arm64 は ``'Core'`` でのみ有効）。"
+				Apartment     = "``'STA'``（シングルスレッドアパートメント）または ``'MTA'``（マルチスレッドアパートメント）モード。"
+				Culture       = "コンパイルされた実行可能ファイルのカルチャ。指定されていない場合は、現在のユーザーのカルチャです。"
+				Options       = "追加のコンパイラオプション（参照： ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``）。"
+				KeepSource    = "デバッグに役立つ情報を作成します。"
+				Minify        = "コンパイル前にスクリプトを縮小するスクリプトブロック。"
+				TempDir       = "一時ファイルを保存するディレクトリ（デフォルトは ``%temp%`` にランダムに生成される一時ディレクトリ）。"
+				ConstEval     = [ordered]@{
 					Enabled = "このスクリプトは定数ではないと宣言し、定数評価をスキップします。"
 					Timeout = "今回の定数評価はタイムアウト済みと宣言し、タイムアウト時と同じフォールバックを行います。"
 				}
-				Core       = [ordered]@{
+				Core          = [ordered]@{
 					Backend                = "Core 実行可能ファイルが PowerShell を取得する方法。``'Shared'``（既定）はターゲット マシンの pwsh インストールから解決し、出力を小さく保ちます。``'Bundled'`` は PowerShell SDK（``Microsoft.PowerShell.SDK``）を同梱するため、ターゲット マシンに pwsh は不要になり、SelfContained/Trimmed/ReadyToRun/InvariantGlobalization/Aot が利用可能になりますが、出力は大幅に大きくなります。"
 					TargetOs               = "Core 実行可能ファイルのターゲット オペレーティング システム：``'Windows'``、``'Linux'``、``'MacOS'``（既定はビルド マシンの OS）。GUI/ウィンドウ出力は ``'Windows'`` でのみ可能です。"
 					TargetFramework        = "Core 実行可能ファイルのターゲット .NET フレームワーク モニカー（例：``'net8.0'``）。既定はビルド マシンのランタイム（Shared）または ``PowerShellVersion`` にマップされたフレームワーク（Bundled）。"
@@ -267,7 +270,7 @@
 					InvariantGlobalization = "インバリアント グローバリゼーションを使用し、自己完結型ビルドから ICU ライブラリを削除します（Bundled バックエンドのみ）。カルチャ固有の書式が壊れる可能性があります。"
 					Aot                    = "実験的な Native AOT コンパイルで JIT 不要のバイナリを生成します（Bundled バックエンドのみ、``SelfContained`` が必要）。PowerShell が多用するリフレクションにより一部のスクリプトが壊れる可能性があります。"
 				}
-				DllExports = "ネイティブ DLL エクスポートの配列（スクリプトの #_DllExport と同等）：各項目は @{funcName=...; returnType=...; params=@(@{type=...;name=...})} です。Framework4.0 と x86/x64 でのみ有効です。AnyCPU はビット数を自動選択して警告します。arm64/Framework2.0/Core はエラーになります。Sandbox モードでは無効です。"
+				DllExports    = "ネイティブ DLL エクスポートの配列（スクリプトの #_DllExport と同等）：各項目は @{funcName=...; returnType=...; params=@(@{type=...;name=...})} です。Framework4.0 と x86/x64 でのみ有効です。AnyCPU はビット数を自動選択して警告します。arm64/Framework2.0/Core はエラーになります。Sandbox モードでは無効です。"
 			}
 			Resources      = [ordered]@{
 				Icon        = "実行可能ファイルのアイコン。アイコンファイルのパスまたは URL にできます。.exe/.dll の場合は ,<index> でリソースアイコンを指定できます（既定 0、例：shell32.dll,3）。"
@@ -285,6 +288,7 @@
 				Thumbprint  = "証明書のサムプリント。``Certificate`` または ``Thumbprint`` のいずれかを指定する必要があります。"
 				Timestamp   = "コード署名に使用するタイムスタンプ サーバーの URL。"
 			}
+			CheckOnly      = "前処理後の構文を確認し、不明なコマンドを警告します。コンパイルは行わず、PreprocessOnly より優先します。"
 			PreprocessOnly = "入力スクリプトをプリプロセス処理し、コンパイルせずに返します"
 			Golf           = "golf モードを有効にします、略語と一般的な関数を追加します"
 			Sandbox        = "ネイティブ ファイルへのアクセスを防ぐために、スクリプトをコンパイルする際に保護を追加します"
@@ -358,6 +362,8 @@ ps12exeGUI [[-PS1File] '<スクリプトファイル>'] [-Locale '<言語コー�
 		MinifyerError                             = "圧縮エラー：{0}"
 		MinifyerFailedUsingOriginalScript         = "圧縮に失敗しました。元のスクリプトを使用します。"
 		TempFileMissing                           = "一時ファイル {0} が見つかりません！"
+		SyntaxCheckPassed                         = "PowerShell {0} の構文チェックに合格しました。"
+		SyntaxVersionUnavailable                  = "PowerShell {0} は無効か利用できません。"
 		PreprocessOnlyDone                        = "入力スクリプトの前処理が完了しました"
 		InvalidResourceParam                      = "パラメーター -Resources に無効なキーがあります：{0}"
 		InputSyntaxError                          = "スクリプトに構文エラーがあります！"

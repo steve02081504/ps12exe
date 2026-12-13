@@ -152,7 +152,7 @@ help       : Mostrar esta información de ayuda.
         [-Resources @{Icon='<nombre de archivo|url>'; Title='<título>'; Description='<descripción>'; Company='<compañía>';
         Product='<producto>'; Copyright='<derechos de autor>'; Trademark='<marca>'; Version='<versión>'}]
         [-Signing @{Certificate='<ruta del archivo PFX>'; Password='<contraseña PFX>'; Thumbprint='<huella digital del certificado>'; Timestamp='<servidor de marca de tiempo>'}]
-        [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<código de idioma>'] [-ConfigFile] [-help]
+        [-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<código de idioma>'] [-ConfigFile] [-help]
 ```
 
 ```text
@@ -177,6 +177,7 @@ Os               : Una tabla hash de opciones de integración con el sistema ope
                    LongPaths        : Habilitar las rutas largas (> 260 caracteres) si están habilitadas en el sistema operativo (sólo para Windows 10 o superior).
                    Virtualize       : Se ha activado la virtualización de aplicaciones (se fuerza el tiempo de ejecución x86).
 Build            : Una tabla hash de opciones de compilación. Claves admitidas:
+                   SyntaxVersion    : Versión instalada de PowerShell para CheckOnly (5, 5.1 o 7). Por defecto se usa el host actual.
                    Target           : Versión de tiempo de ejecución de destino, 'Framework4.0' por defecto; se admiten 'Framework2.0' y 'Core'. 'Core' genera un ejecutable de PowerShell Core (.NET) (requiere PowerShell Core y .NET en las máquinas de compilación y de destino; el resultado es mucho mayor).
                    Platform         : Compilar sólo para un tiempo de ejecución específico. Los valores posibles son 'AnyCpu', 'x64', 'x86' y 'arm64' (arm64 sólo es válido para 'Core').
                    Apartment        : Modo 'apartamento de un solo hilo' o 'apartamento de varios hilos'.
@@ -200,6 +201,7 @@ Build            : Una tabla hash de opciones de compilación. Claves admitidas:
                    DllExports       : Matriz de exportaciones DLL nativas (equivalente a #_DllExport en el script): cada elemento es @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Solo funciona con Framework4.0 + x86/x64; AnyCPU elige la arquitectura automáticamente y avisa; arm64/Framework2.0/Core dan error. Deshabilitado en modo Sandbox.
 Resources        : Una tabla hash de recursos de versión incrustados en el ejecutable (Icon, Title, Description, Company, Product, Copyright, Trademark, Version). Icon puede ser una ruta de archivo o URL. En .exe/.dll, añada ,<índice> para elegir un icono de recurso (por defecto 0), p. ej. shell32.dll,3.
 Signing          : Una tabla hash de opciones de firma de código (Certificate, Password, Thumbprint, Timestamp). Se debe especificar Certificate o Thumbprint.
+CheckOnly        : Comprueba la sintaxis tras el preprocesamiento y avisa de comandos desconocidos sin compilar. Tiene prioridad sobre PreprocessOnly.
 PreprocessOnly   : Preprocesa el script de entrada y devuélvelo sin compilar.
 Golf             : Activar el modo golf, agregando abreviaturas y funciones comunes.
 Sandbox          : Compilación de scripts con protección adicional frente al acceso a archivos nativos.

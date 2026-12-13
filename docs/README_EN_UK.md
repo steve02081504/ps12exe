@@ -152,7 +152,7 @@ help       : Show this help message.
         [-Resources @{Icon='<file|url>'; Title='<title>'; Description='<description>'; Company='<company>';
         Product='<product>'; Copyright='<copyright>'; Trademark='<trademark>'; Version='<version>'}]
         [-Signing @{Certificate='<PFX path>'; Password='<password>'; Thumbprint='<thumbprint>'; Timestamp='<timestamp server>'}]
-        [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<language code>'] [-ConfigFile] [-help]
+        [-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<language code>'] [-ConfigFile] [-help]
 ```
 
 ```text
@@ -177,6 +177,7 @@ Os               : A hashtable of OS integration options. Supported keys:
                    LongPaths        : Enable long paths ( > 260 characters) if enabled on the OS (works only with Windows 10 or up).
                    Virtualize       : Application virtualization is activated (forcing x86 runtime).
 Build            : A hashtable of build options. Supported keys:
+                   SyntaxVersion    : Installed PowerShell version for CheckOnly (e.g. 5, 5.1 or 7). Defaults to the current host.
                    Target           : Target runtime version ('Framework4.0' by default; 'Framework2.0' and 'Core' are supported). 'Core' builds a PowerShell Core (.NET) executable (needs PowerShell Core and .NET on both build and target machines; the output is much larger).
                    Platform         : Compile for specific runtime only (possible values are 'AnyCpu', 'x64', 'x86' and 'arm64'; arm64 is only valid for 'Core').
                    Apartment        : 'Single Thread Apartment' or 'Multi Thread Apartment' mode.
@@ -200,6 +201,7 @@ Build            : A hashtable of build options. Supported keys:
                    DllExports       : Native DLL export array (equivalent to #_DllExport in the script): each item is @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Only Framework4.0 plus x86/x64; AnyCPU picks the bitness automatically and warns; arm64/Framework2.0/Core error out. Disabled in Sandbox mode.
 Resources        : A hashtable that contains version resources for the compiled executable (Icon, Title, Description, Company, Product, Copyright, Trademark, Version). Icon can be a file path or URL; for .exe/.dll append ,<index> to pick a resource icon (default 0), e.g. shell32.dll,3.
 Signing          : A hashtable containing code signing options for the compiled executable (Certificate, Password, Thumbprint, Timestamp). Either Certificate or Thumbprint must be specified.
+CheckOnly        : Check preprocessed syntax and warn about missing commands without compiling. Overrides PreprocessOnly.
 PreprocessOnly   : Preprocess the input script and return it without compiling.
 Golf             : Enable golf mode, adding abbreviations and common functions.
 Sandbox          : Compile scripts with additional protection, preventing native files from being accessed.

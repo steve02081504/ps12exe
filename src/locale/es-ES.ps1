@@ -52,26 +52,27 @@
 			inputFile      = "Archivo de compilación"
 			outputFile     = "Archivo de salida"
 			Build          = @{
-				Target     = "Runtime de destino"
-				Platform   = "Plataforma"
-				Apartment  = "Modelo de hilos"
-				Culture    = "Cultura"
-				Options    = "Parámetros de compilación"
-				KeepSource = "Información de depuración"
-				Minify     = "Minimizar script"
-				TempDir    = "Directorio temporal"
-				ConstEval  = @{
+				SyntaxVersion = "Versión de sintaxis"
+				Target        = "Runtime de destino"
+				Platform      = "Plataforma"
+				Apartment     = "Modelo de hilos"
+				Culture       = "Cultura"
+				Options       = "Parámetros de compilación"
+				KeepSource    = "Información de depuración"
+				Minify        = "Minimizar script"
+				TempDir       = "Directorio temporal"
+				ConstEval     = @{
 					Enabled = "Habilitar evaluación de constantes"
 					Timeout = "Evaluación agotada"
 				}
-				DllExports = @{
+				DllExports    = @{
 					Label      = "Exportaciones DLL nativas"
 					Help       = "Matriz de exportaciones DLL nativas (equivalente a #_DllExport en el script): cada elemento es @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Solo funciona con Framework4.0 + x86/x64; AnyCPU elige la arquitectura automáticamente y avisa; arm64/Framework2.0/Core dan error. Deshabilitado en modo Sandbox."
 					FuncName   = "Nombre de función"
 					ReturnType = "Tipo de retorno"
 					Params     = "Parámetros"
 				}
-				Core       = @{
+				Core          = @{
 					Backend                = "Backend"
 					TargetOs               = "SO de destino"
 					TargetFramework        = "Framework de destino"
@@ -121,6 +122,7 @@
 				Thumbprint  = "Huella digital"
 				Timestamp   = "Servidor de marca de tiempo"
 			}
+			CheckOnly      = "Solo comprobar"
 			PreprocessOnly = "Solo preprocesar"
 			Golf           = "Modo golf"
 			Sandbox        = "Modo Sandbox"
@@ -217,7 +219,7 @@
 	[-Resources @{Icon='<nombre de archivo|url>'; Title='<título>'; Description='<descripción>'; Company='<compañía>';
 	Product='<producto>'; Copyright='<derechos de autor>'; Trademark='<marca>'; Version='<versión>'}]
 	[-Signing @{Certificate='<ruta_del_archivo_PFX>'; Password='<contraseña_PFX>'; Thumbprint='<huella_digital_del_certificado>'; Timestamp='<servidor_de_marca_de_tiempo>'}]
-	[-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<código de idioma>'] [-ConfigFile] [-help]"
+	[-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<código de idioma>'] [-ConfigFile] [-help]"
 		PrarmsData = [ordered]@{
 			input          = "La cadena del contenido del archivo de script de PowerShell, igual que ``-Content``."
 			inputFile      = "Ruta o URL del script de PowerShell a convertir (el archivo debe estar codificado en UTF-8 o UTF-16)."
@@ -242,19 +244,20 @@
 				Virtualize = "Se ha activado la virtualización de aplicaciones (se fuerza el tiempo de ejecución x86)."
 			}
 			Build          = [ordered]@{
-				Target     = "Versión de tiempo de ejecución de destino, ``'Framework4.0'`` por defecto; se admiten ``'Framework2.0'`` y ``'Core'``. ``'Core'`` genera un ejecutable de PowerShell Core (.NET) (requiere PowerShell Core y .NET en las máquinas de compilación y de destino; el resultado es mucho mayor)."
-				Platform   = "Compilar sólo para un tiempo de ejecución específico. Los valores posibles son ``'AnyCpu'``, ``'x64'``, ``'x86'`` y ``'arm64'`` (arm64 sólo es válido para ``'Core'``)."
-				Apartment  = "Modo ``'apartamento de un solo hilo'`` o ``'apartamento de varios hilos'``."
-				Culture    = "Referencia cultural del archivo ejecutable compilado. Si no se especifica, será la cultura del usuario actual."
-				Options    = "Opciones adicionales del compilador (ver ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``)."
-				KeepSource = "Crear información que ayude a la depuración."
-				Minify     = "Bloque de script que reduce el tamaño del script antes de la compilación."
-				TempDir    = "El directorio donde se almacenan los archivos temporales (por defecto es un directorio temporal generado aleatoriamente en ``%temp%``)."
-				ConstEval  = [ordered]@{
+				SyntaxVersion = "Versión instalada de PowerShell para CheckOnly (5, 5.1 o 7). Por defecto se usa el host actual."
+				Target        = "Versión de tiempo de ejecución de destino, ``'Framework4.0'`` por defecto; se admiten ``'Framework2.0'`` y ``'Core'``. ``'Core'`` genera un ejecutable de PowerShell Core (.NET) (requiere PowerShell Core y .NET en las máquinas de compilación y de destino; el resultado es mucho mayor)."
+				Platform      = "Compilar sólo para un tiempo de ejecución específico. Los valores posibles son ``'AnyCpu'``, ``'x64'``, ``'x86'`` y ``'arm64'`` (arm64 sólo es válido para ``'Core'``)."
+				Apartment     = "Modo ``'apartamento de un solo hilo'`` o ``'apartamento de varios hilos'``."
+				Culture       = "Referencia cultural del archivo ejecutable compilado. Si no se especifica, será la cultura del usuario actual."
+				Options       = "Opciones adicionales del compilador (ver ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``)."
+				KeepSource    = "Crear información que ayude a la depuración."
+				Minify        = "Bloque de script que reduce el tamaño del script antes de la compilación."
+				TempDir       = "El directorio donde se almacenan los archivos temporales (por defecto es un directorio temporal generado aleatoriamente en ``%temp%``)."
+				ConstEval     = [ordered]@{
 					Enabled = "Declara que este script no es una constante; omite la evaluación de constantes."
 					Timeout = "Declara que esta evaluación de constantes ya agotó el tiempo; aplica el mismo retroceso que en caso de tiempo de espera."
 				}
-				Core       = [ordered]@{
+				Core          = [ordered]@{
 					Backend                = "Cómo obtiene PowerShell el ejecutable Core. ``'Shared'`` (por defecto) lo resuelve desde la instalación de pwsh de la máquina de destino y mantiene la salida pequeña; ``'Bundled'`` incluye el SDK de PowerShell (``Microsoft.PowerShell.SDK``), por lo que la máquina de destino no necesita pwsh y SelfContained/Trimmed/ReadyToRun/InvariantGlobalization/Aot pasan a estar disponibles, a costa de una salida mucho mayor."
 					TargetOs               = "Sistema operativo de destino del ejecutable Core: ``'Windows'``, ``'Linux'`` o ``'MacOS'`` (por defecto: el SO de la máquina de compilación). La salida GUI/con ventana sólo es posible con ``'Windows'``."
 					TargetFramework        = "Moniker de framework .NET de destino del ejecutable Core (por ejemplo ``'net8.0'``). Por defecto, el tiempo de ejecución de la máquina de compilación (Shared) o el framework asignado a ``PowerShellVersion`` (Bundled)."
@@ -267,7 +270,7 @@
 					InvariantGlobalization = "Usar globalización invariable, eliminando las bibliotecas ICU de las compilaciones autocontenidas (sólo backend Bundled). El formato específico de la cultura puede romperse."
 					Aot                    = "Compilación Native AOT experimental para un binario sin JIT (sólo backend Bundled; requiere ``SelfContained``). El uso intensivo de reflexión de PowerShell puede romper algunos scripts."
 				}
-				DllExports = "Matriz de exportaciones DLL nativas (equivalente a #_DllExport en el script): cada elemento es @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Solo funciona con Framework4.0 + x86/x64; AnyCPU elige la arquitectura automáticamente y avisa; arm64/Framework2.0/Core dan error. Deshabilitado en modo Sandbox."
+				DllExports    = "Matriz de exportaciones DLL nativas (equivalente a #_DllExport en el script): cada elemento es @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Solo funciona con Framework4.0 + x86/x64; AnyCPU elige la arquitectura automáticamente y avisa; arm64/Framework2.0/Core dan error. Deshabilitado en modo Sandbox."
 			}
 			Resources      = [ordered]@{
 				Icon        = "Icono del ejecutable; puede ser una ruta de archivo o una URL. En .exe/.dll, añada ,<índice> para elegir un icono de recurso (por defecto 0), p. ej. shell32.dll,3."
@@ -285,6 +288,7 @@
 				Thumbprint  = "Huella digital del certificado; se debe especificar ``Certificate`` o ``Thumbprint``."
 				Timestamp   = "URL del servidor de marca de tiempo usado para la firma de código."
 			}
+			CheckOnly      = "Comprueba la sintaxis tras el preprocesamiento y avisa de comandos desconocidos sin compilar. Tiene prioridad sobre PreprocessOnly."
 			PreprocessOnly = "Preprocesa el script de entrada y devuélvelo sin compilar"
 			Golf           = "Activar el modo golf, agregando abreviaturas y funciones comunes"
 			Sandbox        = "Compilación de scripts con protección adicional frente al acceso a archivos nativos"
@@ -358,6 +362,8 @@ ps12exeGUI [[-PS1File] '<archivo de código>'] [-Locale '<código de idioma>'] [
 		MinifyerError                             = "Error del minificador: {0}"
 		MinifyerFailedUsingOriginalScript         = "Falló el minificador, utilizando el script original."
 		TempFileMissing                           = "¡No se encontró el archivo temporal {0}!"
+		SyntaxCheckPassed                         = "Sintaxis válida para PowerShell {0}."
+		SyntaxVersionUnavailable                  = "PowerShell {0} no está disponible o la versión no es válida."
 		PreprocessOnlyDone                        = "Finalización de la preprocesación del script de entrada"
 		InvalidResourceParam                      = "Parámetro -Resources con una clave inválida: {0}"
 		InputSyntaxError                          = "¡Error de sintaxis en el script!"

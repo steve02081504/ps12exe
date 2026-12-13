@@ -118,7 +118,11 @@ function Preprocessor($Content, $FilePath) {
 				Active = switch ($conditionName) {
 					'PSEXE' { $TRUE }
 					'PSScript' { $False }
-					default { Write-I18n Error PreprocessUnknownIfCondition $conditionName -Category InvalidData; $False }
+					default {
+						Write-I18n Error PreprocessUnknownIfCondition $conditionName -Category InvalidData
+						if ($CheckOnly) { throw }
+						$False
+					}
 				}
 			})
 		}
@@ -159,7 +163,8 @@ function Preprocessor($Content, $FilePath) {
 		}
 	}
 	if ($conditionStack.Count -ne 0) {
-		Write-I18n Error PreprocessMissingEndif -Category SyntaxError
+		Write-I18n Error PreprocessMissingEndif $FilePath -Category SyntaxError
+		if ($CheckOnly) { throw }
 		return
 	}
 	# 被处理文件所在目录，用于解析 #_include 里的 $PSScriptRoot。本地路径取绝对目录，避免相对输入路径被反复前缀。
@@ -227,6 +232,7 @@ function Preprocessor($Content, $FilePath) {
 			Write-I18n Error PragmaUnsafeExpression $($PragmaName, ($Unsafe -join '; ')) -Category ReadError
 			throw
 		}
+		if ($CheckOnly) { return $Value }
 		$PSScriptRootBackup = $PSScriptRoot
 		$PSScriptRoot = $ScriptRoot
 		try {
@@ -298,6 +304,7 @@ function Preprocessor($Content, $FilePath) {
 		$_ # 对于#_pragma，我们不在预处理时移除它：考虑到它可能被用于$PSEXEscript中
 		if ($_ -match "^\s*#_pragma\s+(?<pragmaname>[a-zA-Z_][a-zA-Z_0-9]*(?:\.[a-zA-Z_][a-zA-Z_0-9]*)*)\s*(?!#.*)$") {
 			$pragmaname = $Matches["pragmaname"]
+			if ($pragmaname -eq 'CheckOnly') { return }
 			if ($pragmaname.Contains('.')) {
 				# 无值嵌套 pragma（如 #_pragma App.Windowed）等同于打开对应键
 				Set-NestedPragma $pragmaname $true | Out-Null
@@ -311,6 +318,7 @@ function Preprocessor($Content, $FilePath) {
 		}
 		elseif ($_ -match "^\s*#_pragma\s+(?<pragmaname>[a-zA-Z_][a-zA-Z_0-9]*(?:\.[a-zA-Z_][a-zA-Z_0-9]*)*)\s+(?<rest>.+)\s*$") {
 			$pragmaname = $Matches["pragmaname"]
+			if ($pragmaname -eq 'CheckOnly') { return }
 			if ($ConstEvalPragmas -contains $pragmaname) { return }
 			$value = $Matches["rest"]
 			if ($pragmaname.Contains('.')) {

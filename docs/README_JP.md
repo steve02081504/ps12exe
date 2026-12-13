@@ -152,7 +152,7 @@ help       : このヘルプ情報を表示します。
         [-Resources @{Icon='<ファイル名|url>'; Title='<タイトル>'; Description='<説明>'; Company='<会社>';
         Product='<製品>'; Copyright='<著作権>'; Trademark='<商標>'; Version='<バージョン>'}]
         [-Signing @{Certificate='<PFXファイルパス>'; Password='<PFXパスワード>'; Thumbprint='<証明書指紋>'; Timestamp='<時刻同期サーバー>'}]
-        [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<言語コード>'] [-ConfigFile] [-help]
+        [-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<言語コード>'] [-ConfigFile] [-help]
 ```
 
 ```text
@@ -177,6 +177,7 @@ Os               : OS 統合オプションのハッシュテーブル。サポ�
                    LongPaths        : OS で有効になっている場合、長いパス（260 文字以上）を有効にします（Windows 10 以上にのみ適用）。
                    Virtualize       : アプリケーションの仮想化が有効になっています（x86 ランタイムを強制）。
 Build            : ビルドオプションのハッシュテーブル。サポートされるキー：
+                   SyntaxVersion    : CheckOnly で使用するインストール済みの PowerShell バージョン（例 5、5.1、7）。既定は現在のホストです。
                    Target           : ターゲット ランタイム バージョン、既定値は 'Framework4.0'、'Framework2.0' と 'Core' がサポートされています。'Core' は PowerShell Core (.NET) 実行可能ファイルを生成します（コンパイル機とターゲット機の両方に PowerShell Core と .NET が必要で、成果物は大幅に大きくなります）。
                    Platform         : 特定のランタイムのみのコンパイル。可能な値は 'AnyCpu'、'x64'、'x86'、'arm64' です（arm64 は 'Core' でのみ有効）。
                    Apartment        : 'STA'（シングルスレッドアパートメント）または 'MTA'（マルチスレッドアパートメント）モード。
@@ -200,6 +201,7 @@ Build            : ビルドオプションのハッシュテーブル。サポ�
                    DllExports       : ネイティブ DLL エクスポートの配列（スクリプトの #_DllExport と同等）：各項目は @{funcName=...; returnType=...; params=@(@{type=...;name=...})} です。Framework4.0 と x86/x64 でのみ有効です。AnyCPU はビット数を自動選択して警告します。arm64/Framework2.0/Core はエラーになります。Sandbox モードでは無効です。
 Resources        : 実行可能ファイルに埋め込むバージョンリソースのハッシュテーブル（Icon、Title、Description、Company、Product、Copyright、Trademark、Version）。Icon はアイコンファイルのパスまたは URL にできます。.exe/.dll は ,<index> でリソースアイコンを指定できます（既定 0、例：shell32.dll,3）。
 Signing          : コード署名オプションのハッシュテーブル（Certificate、Password、Thumbprint、Timestamp）。Certificate または Thumbprint のいずれかを指定する必要があります。
+CheckOnly        : 前処理後の構文を確認し、不明なコマンドを警告します。コンパイルは行わず、PreprocessOnly より優先します。
 PreprocessOnly   : 入力スクリプトをプリプロセス処理し、コンパイルせずに返します。
 Golf             : コードを短縮化し、一般的な関数を追加します。
 Sandbox          : ネイティブ ファイルへのアクセスを防ぐために、スクリプトをコンパイルする際に保護を追加します。

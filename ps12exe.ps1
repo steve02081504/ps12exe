@@ -41,6 +41,7 @@ A hashtable of OS integration options. Supported keys:
 
 .PARAMETER Build
 A hashtable of build/toolchain options. Supported keys:
+- SyntaxVersion: installed PowerShell major or major.minor for CheckOnly (default: current host).
 - Target: target runtime; 'Framework4.0' (default), 'Framework2.0' or 'Core'.
   'Core' compiles a PowerShell Core (.NET) executable: both the build machine and the target machine must have
   PowerShell Core and a matching .NET runtime installed, and the generated executable is much larger.
@@ -65,6 +66,9 @@ A hashtable of code signing options. Supported keys:
 - Thumbprint: certificate thumbprint from the Windows Certificate Store
 - Timestamp: timestamp server URL (default: http://timestamp.digicert.com)
 Either Certificate or Thumbprint must be specified.
+
+.PARAMETER CheckOnly
+Check the preprocessed script without minifying, evaluating constants or compiling. Takes precedence over PreprocessOnly.
 
 .PARAMETER PreprocessOnly
 only preprocesses the input PowerShell script and outputs the preprocessed code. No executable is generated.
@@ -134,7 +138,7 @@ Param(
 	[HashTable]$Os = @{},
 	[ArgumentCompleter({
 		Param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-		$validKeys = @('Target', 'Platform', 'Apartment', 'Culture', 'Options', 'KeepSource', 'Minify', 'TempDir', 'ConstEval', 'Core')
+		$validKeys = @('Target', 'SyntaxVersion', 'Platform', 'Apartment', 'Culture', 'Options', 'KeepSource', 'Minify', 'TempDir', 'ConstEval', 'Core')
 		if (-not $wordToComplete) { return "@{}" }
 		$wordToComplete = $wordToComplete.Trim('"', "'", ' ', '`t', '{', '}')
 		if ($wordToComplete -match '=') { return }
@@ -159,6 +163,7 @@ Param(
 		$validKeys | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { "$_=" }
 	})]
 	[Hashtable]$Signing,
+	[Switch]$CheckOnly,
 	[Switch]$PreprocessOnly,
 	[Switch]$Golf,
 	[Switch]$Sandbox,
@@ -176,11 +181,11 @@ Param(
 )
 # 对象 API → 内部规范变量。模式类参数必须在预处理之前就绪。
 # 是否由父 ps12exe 交接而来（子宿主）通过环境变量传递，不再占用参数；读到即删，避免污染子进程的后续调用。
-$nested = [bool]$env:PS12EXE_NESTED
+$nested = !$CheckOnly -and [bool]$env:PS12EXE_NESTED
 Remove-Item Env:PS12EXE_NESTED -ErrorAction Ignore
 $GuestMode = [bool]$Sandbox
 $GolfMode = [bool]$Golf
-$SkipVersionCheck = [bool]$NoUpdateCheck
+$SkipVersionCheck = $CheckOnly -or $NoUpdateCheck
 $minifyer = $Build.Minify
 $global:LastExitCode = 0 # 无错误
 $Verbose = $PSCmdlet.MyInvocation.BoundParameters["Verbose"].IsPresent
@@ -234,6 +239,44 @@ $LocalizeData =
 . $PSScriptRoot\src\AsmWarmup.ps1
 . $PSScriptRoot\src\DllExportCompiler.ps1
 Set-I18nData -I18nData $LocalizeData.CompilingI18nData
+function Write-SyntaxDiagnostics($SyntaxErrors, $errorData) {
+	$lastFullText = $null
+	$ErrMessage = @()
+	foreach ($errinfo in $errorData) {
+		$fullText = ($errinfo.SpoceText + $errinfo.Text) -join "`n"
+		if ($fullText -ne $lastFullText) {
+			$lastFullText = $fullText
+			if (!$errinfo.SpoceText.contains($null)) {
+				$StartLine = Write-I18n Output SyntaxErrorLineStart $errinfo.SpoceText
+			}
+			$ErrMessage += [ordered]@{
+				Split         = ''
+				StartLine     = $StartLine
+				ScriptLine    = $errinfo.Text
+				HighlightLine = (" " * ([Math]::Max(0, $errinfo.Spoce.Column - 1)) + '^' * ([Math]::Max($errinfo.Spoce.ColumnEnd - $errinfo.Spoce.Column, 1)))
+				Messages      = @()
+			}
+		}
+		$ErrMessage[-1].Messages += $errinfo.Message
+	}
+	Write-I18n Error -Category ParserError -TargetObject @{
+		Errors      = $SyntaxErrors
+		Text        = ($ErrMessage | ForEach-Object { $_.GetEnumerator() | ForEach-Object { $_.Value } }) -join "`n"
+		MessageTree = $ErrMessage
+	} InputSyntaxError
+	$ErrMessage | ForEach-Object {
+		Write-Host $_.Split
+		if ($_.StartLine) { Write-Host $_.StartLine -ForegroundColor Cyan }
+		if ($_.ScriptLine) {
+			Write-Host $_.ScriptLine
+			Write-Host $_.HighlightLine -ForegroundColor Red
+		}
+		Write-Host ($_.Messages -join "`n")
+	}
+	if (!$CheckOnly -and !$isCoreTarget) {
+		Write-I18n Host CoreCompileHint -ForegroundColor Yellow
+	}
+}
 function Show-Help {
 	. $PSScriptRoot\src\HelpShower.ps1 -HelpData $LocalizeData.ConsoleHelpData | Write-Host
 }
@@ -270,7 +313,17 @@ if ($help) {
 	Show-Help
 	return
 }
+$checkScriptExit = $CheckOnly -and $MyInvocation.MyCommand.CommandType -eq 'ExternalScript' -and $MyInvocation.InvocationName -ne '.'
+#_if PSEXE
+	#_!! $checkScriptExit = $CheckOnly
+#_endif
 if (-not ($inputFile -or $Content)) {
+	if ($CheckOnly) {
+		Write-I18n Error NoneInput -Category InvalidArgument
+		$global:LastExitCode = 2
+		if ($checkScriptExit) { exit 2 }
+		return
+	}
 	Show-Help
 	Write-Host
 	Write-I18n Error NoneInput -Category InvalidArgument
@@ -285,6 +338,8 @@ if (-not ($inputFile -or $Content)) {
 
 $Params = $PSBoundParameters
 $ParamList = $MyInvocation.MyCommand.Parameters
+# 检查模式和显式版本由调用者决定，脚本内的 pragma 不得取消检查。
+$syntaxVersion = $Build.SyntaxVersion
 $Params.Remove('Content') | Out-Null #防止回滚覆盖
 $Params.Remove('PreprocessOnly') | Out-Null # 从参数中移除 PreprocessOnly，供编译步骤使用
 
@@ -331,10 +386,17 @@ if (!$nested) {
 			#_endif
 			$Content = $GolfModeHeader + "`n" + $Content
 		}
+		if ($CheckOnly) {
+			if (!$syntaxVersion) { $syntaxVersion = $Params.Build.SyntaxVersion }
+			. $PSScriptRoot/src/CheckScript.ps1
+			if ($checkScriptExit) { exit $global:LastExitCode }
+			return
+		}
 	}
 	catch {
 		$global:LastExitCode = 1 # 脚本预处理失败
 		if ($_.Exception.Message -ne 'ScriptHalted') { Write-Error $_.Exception }
+		if ($checkScriptExit) { exit 1 }
 		return
 	}
 	# pragma（如 #_pragma Build.Minify）会在预处理时改写 Build；此时 $Build 变量尚未与 $Params 同步
@@ -744,42 +806,7 @@ else {
 }
 if ($SyntaxErrors) {
 	$errorData = & $PSScriptRoot/src/SyntaxErrorI18nDataBuilder.ps1 -SyntaxErrors $SyntaxErrors -CodeContent $Content -Locale:$LocalizeData.LangID
-	$lastFullText = $null
-	$ErrMessage = @()
-	foreach ($errinfo in $errorData) {
-		$fullText = ($errinfo.SpoceText + $errinfo.Text) -join "`n"
-		if ($fullText -ne $lastFullText) {
-			$lastFullText = $fullText
-			if (!$errinfo.SpoceText.contains($null)) {
-				$StartLine = Write-I18n Output SyntaxErrorLineStart $errinfo.SpoceText
-			}
-			$ErrMessage += [ordered]@{
-				Split         = ''
-				StartLine     = $StartLine
-				ScriptLine    = $errinfo.Text
-				HighlightLine = (" " * ([Math]::Max(0, $errinfo.Spoce.Column - 1)) + '^' * ([Math]::Max($errinfo.Spoce.ColumnEnd - $errinfo.Spoce.Column, 1)))
-				Messages      = @()
-			}
-		}
-		$ErrMessage[-1].Messages += $errinfo.Message
-	}
-	Write-I18n Error -Category ParserError -TargetObject @{
-		Errors      = $SyntaxErrors
-		Text        = ($ErrMessage | ForEach-Object { $_.GetEnumerator() | ForEach-Object { $_.Value } }) -join "`n"
-		MessageTree = $ErrMessage
-	} InputSyntaxError
-	$ErrMessage | ForEach-Object {
-		Write-Host $_.Split
-		if ($_.StartLine) { Write-Host $_.StartLine -ForegroundColor Cyan }
-		if ($_.ScriptLine) {
-			Write-Host $_.ScriptLine
-			Write-Host $_.HighlightLine -ForegroundColor Red
-		}
-		Write-Host ($_.Messages -join "`n")
-	}
-	if (-not $isCoreTarget) {
-		Write-I18n Host CoreCompileHint -ForegroundColor Yellow
-	}
+	Write-SyntaxDiagnostics $SyntaxErrors $errorData
 	$global:LastExitCode = 1 # 脚本语法错误
 	return
 }

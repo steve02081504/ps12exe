@@ -52,26 +52,27 @@
 			inputFile      = "Input File"
 			outputFile     = "Output File"
 			Build          = @{
-				Target     = "Target runtime"
-				Platform   = "Platform"
-				Apartment  = "Apartment"
-				Culture    = "Culture"
-				Options    = "Compile options"
-				KeepSource = "Debug info"
-				Minify     = "Minify script"
-				TempDir    = "Temp dir"
-				ConstEval  = @{
+				SyntaxVersion = "Syntax version"
+				Target        = "Target runtime"
+				Platform      = "Platform"
+				Apartment     = "Apartment"
+				Culture       = "Culture"
+				Options       = "Compile options"
+				KeepSource    = "Debug info"
+				Minify        = "Minify script"
+				TempDir       = "Temp dir"
+				ConstEval     = @{
 					Enabled = "Enable constant evaluation"
 					Timeout = "Evaluation timed out"
 				}
-				DllExports = @{
+				DllExports    = @{
 					Label      = "Native DLL exports"
 					Help       = "Native DLL export array (equivalent to #_DllExport in the script): each item is @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Only Framework4.0 plus x86/x64; AnyCPU picks the bitness automatically and warns; arm64/Framework2.0/Core error out. Disabled in Sandbox mode."
 					FuncName   = "Function name"
 					ReturnType = "Return type"
 					Params     = "Parameters"
 				}
-				Core       = @{
+				Core          = @{
 					Backend                = "Backend"
 					TargetOs               = "Target OS"
 					TargetFramework        = "Target framework"
@@ -121,6 +122,7 @@
 				Thumbprint  = "Thumbprint"
 				Timestamp   = "Timestamp server"
 			}
+			CheckOnly      = "Check only"
 			PreprocessOnly = "Preprocess only"
 			Golf           = "Golf mode"
 			Sandbox        = "Sandbox mode"
@@ -217,7 +219,7 @@
 	[-Resources @{Icon='<filename|url>'; Title='<title>'; Description='<description>'; Company='<company>';
 	Product='<product>'; Copyright='<copyright>'; Trademark='<trademark>'; Version='<version>'}]
 	[-Signing @{Certificate='<PFX file path>'; Password='<PFX password>'; Thumbprint='<certificate thumbprint>'; Timestamp='<timestamp server>'}]
-	[-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<language code>'] [-ConfigFile] [-help]"
+	[-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<language code>'] [-ConfigFile] [-help]"
 		PrarmsData = [ordered]@{
 			input          = "String contents of the PowerShell script (same as ``-Content``)."
 			inputFile      = "Path or URL of the PowerShell script to convert (file must be UTF-8 or UTF-16 encoded)."
@@ -242,19 +244,20 @@
 				Virtualize = "App virtualization is activated (forcing x86 runtime)."
 			}
 			Build          = [ordered]@{
-				Target     = "Target runtime version, ``'Framework4.0'`` by default; ``'Framework2.0'`` and ``'Core'`` are supported. ``'Core'`` builds a PowerShell Core (.NET) executable (needs PowerShell Core and .NET on both build and target machines; the output is much larger)."
-				Platform   = "Compile for a specific runtime. Possible values are ``'AnyCpu'``, ``'x64'``, ``'x86'``, and ``'arm64'`` (arm64 is only valid for ``'Core'``)."
-				Apartment  = "``'STA'`` (Single Thread Apartment) or ``'MTA'`` (Multi Thread Apartment) mode."
-				Culture    = "Locale for the compiled executable. Uses the current user culture if omitted."
-				Options    = "Additional compiler options (see ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``)."
-				KeepSource = "Creates info to help with debugging."
-				Minify     = "Scriptblock to minify the script before compiling."
-				TempDir    = "Directory for temporary files (default: a random folder under ``%temp%``)."
-				ConstEval  = [ordered]@{
+				SyntaxVersion = "Installed PowerShell version for CheckOnly (e.g. 5, 5.1 or 7). Defaults to the current host."
+				Target        = "Target runtime version, ``'Framework4.0'`` by default; ``'Framework2.0'`` and ``'Core'`` are supported. ``'Core'`` builds a PowerShell Core (.NET) executable (needs PowerShell Core and .NET on both build and target machines; the output is much larger)."
+				Platform      = "Compile for a specific runtime. Possible values are ``'AnyCpu'``, ``'x64'``, ``'x86'``, and ``'arm64'`` (arm64 is only valid for ``'Core'``)."
+				Apartment     = "``'STA'`` (Single Thread Apartment) or ``'MTA'`` (Multi Thread Apartment) mode."
+				Culture       = "Locale for the compiled executable. Uses the current user culture if omitted."
+				Options       = "Additional compiler options (see ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``)."
+				KeepSource    = "Creates info to help with debugging."
+				Minify        = "Scriptblock to minify the script before compiling."
+				TempDir       = "Directory for temporary files (default: a random folder under ``%temp%``)."
+				ConstEval     = [ordered]@{
 					Enabled = "Declare this script is not a constant; skip constant evaluation."
 					Timeout = "Declare constant evaluation already timed out; fall back as if it had timed out."
 				}
-				Core       = [ordered]@{
+				Core          = [ordered]@{
 					Backend                = "How the Core executable obtains PowerShell. ``'Shared'`` (default) resolves it from the target machine's pwsh installation and keeps the output small; ``'Bundled'`` bundles the PowerShell SDK (``Microsoft.PowerShell.SDK``), so the target machine needs no pwsh and SelfContained/Trimmed/ReadyToRun/InvariantGlobalization/Aot become available, at the cost of a much larger output."
 					TargetOs               = "Target operating system for the Core executable: ``'Windows'``, ``'Linux'`` or ``'MacOS'`` (default: the build machine's OS). GUI/windowed output is only possible with ``'Windows'``."
 					TargetFramework        = "Target .NET framework moniker for the Core executable (for example ``'net8.0'``). Defaults to the build machine's runtime (Shared) or the framework mapped to ``PowerShellVersion`` (Bundled)."
@@ -267,7 +270,7 @@
 					InvariantGlobalization = "Use invariant globalization, removing ICU libraries from self-contained builds (Bundled backend only). Culture-specific formatting may break."
 					Aot                    = "Experimental Native AOT compilation for a JIT-free binary (Bundled backend only; requires ``SelfContained``). Heavy reflection used by PowerShell may break some scripts."
 				}
-				DllExports = "Native DLL export array (equivalent to #_DllExport in the script): each item is @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Only Framework4.0 plus x86/x64; AnyCPU picks the bitness automatically and warns; arm64/Framework2.0/Core error out. Disabled in Sandbox mode."
+				DllExports    = "Native DLL export array (equivalent to #_DllExport in the script): each item is @{funcName=...; returnType=...; params=@(@{type=...;name=...})}. Only Framework4.0 plus x86/x64; AnyCPU picks the bitness automatically and warns; arm64/Framework2.0/Core error out. Disabled in Sandbox mode."
 			}
 			Resources      = [ordered]@{
 				Icon        = "Icon of the executable; can be a file path or URL. For .exe/.dll, append ,<index> to pick a resource icon (default 0), e.g. shell32.dll,3."
@@ -285,6 +288,7 @@
 				Thumbprint  = "Certificate thumbprint; either ``Certificate`` or ``Thumbprint`` must be specified."
 				Timestamp   = "URL of the timestamp server used for code signing."
 			}
+			CheckOnly      = "Check preprocessed syntax and warn about missing commands without compiling. Overrides PreprocessOnly."
 			PreprocessOnly = "Preprocess the input script and return it without compiling."
 			Golf           = "Enable golf mode, adding abbreviations and common functions."
 			Sandbox        = "Compile scripts with extra protection, preventing access to native files."
@@ -358,6 +362,8 @@ ps12exeGUI [[-PS1File] '<PS1 file>'] [-Locale '<language code>'] [-UIMode 'Dark'
 		MinifyerError                             = "Minifyer error: {0}"
 		MinifyerFailedUsingOriginalScript         = "Minifyer failed, using the original script."
 		TempFileMissing                           = "Temporary file {0} not found."
+		SyntaxCheckPassed                         = "PowerShell {0} syntax check passed."
+		SyntaxVersionUnavailable                  = "PowerShell {0} is invalid or unavailable."
 		PreprocessOnlyDone                        = "Done pre-processing the input script."
 		InvalidResourceParam                      = "Parameter -Resources has an invalid key: {0}"
 		InputSyntaxError                          = "Syntax error in the script."

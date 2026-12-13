@@ -1,5 +1,5 @@
 ﻿param ($SyntaxErrors, $CodeContent)
-$CodeLines = if ($CodeContent) { $CodeContent -split "\r?\n" }
+$CodeLines = @($CodeContent -split "\r?\n")
 $SyntaxErrors | ForEach-Object {
 	$Extent = $_.Extent
 	# 只显示出错的那一行；没有代码内容或行号越界时退回完整脚本

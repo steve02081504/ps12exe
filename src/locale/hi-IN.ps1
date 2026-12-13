@@ -52,26 +52,27 @@
 			inputFile      = "कंपाइल फ़ाइल"
 			outputFile     = "आउटपुट फ़ाइल"
 			Build          = @{
-				Target     = "लक्ष्य रनटाइम"
-				Platform   = "प्लेटफ़ॉर्म"
-				Apartment  = "थ्रेड मॉडल"
-				Culture    = "संस्कृति"
-				Options    = "कंपाइल पैरामीटर"
-				KeepSource = "डिबग जानकारी"
-				Minify     = "स्क्रिप्ट को कम करें"
-				TempDir    = "अस्थायी डिरेक्टरी"
-				ConstEval  = @{
+				SyntaxVersion = "सिंटैक्स संस्करण"
+				Target        = "लक्ष्य रनटाइम"
+				Platform      = "प्लेटफ़ॉर्म"
+				Apartment     = "थ्रेड मॉडल"
+				Culture       = "संस्कृति"
+				Options       = "कंपाइल पैरामीटर"
+				KeepSource    = "डिबग जानकारी"
+				Minify        = "स्क्रिप्ट को कम करें"
+				TempDir       = "अस्थायी डिरेक्टरी"
+				ConstEval     = @{
 					Enabled = "स्थिरांक मूल्यांकन सक्षम करें"
 					Timeout = "मूल्यांकन समय समाप्त"
 				}
-				DllExports = @{
+				DllExports    = @{
 					Label      = "नेटिव DLL निर्यात"
 					Help       = "नेटिव DLL निर्यात सरणी (स्क्रिप्ट में #_DllExport के समान): प्रत्येक आइटम @{funcName=...; returnType=...; params=@(@{type=...;name=...})} है। केवल Framework4.0 + x86/x64 के साथ काम करता है; AnyCPU स्वतः बिटनेस चुनता है और चेतावनी देता है; arm64/Framework2.0/Core त्रुटि देते हैं। Sandbox मोड में अक्षम।"
 					FuncName   = "फ़ंक्शन नाम"
 					ReturnType = "रिटर्न प्रकार"
 					Params     = "पैरामीटर"
 				}
-				Core       = @{
+				Core          = @{
 					Backend                = "बैकएंड"
 					TargetOs               = "लक्ष्य OS"
 					TargetFramework        = "लक्ष्य फ्रेमवर्क"
@@ -121,6 +122,7 @@
 				Thumbprint  = "अंगूठे का निशान"
 				Timestamp   = "टाइमस्टैम्प सर्वर"
 			}
+			CheckOnly      = "केवल जाँचें"
 			PreprocessOnly = "केवल प्रीप्रोसेस"
 			Golf           = "Golf मोड"
 			Sandbox        = "Sandbox मोड"
@@ -217,7 +219,7 @@
 	[-Resources @{Icon='<फ़ाइल नाम|url>'; Title='<शीर्षक>'; Description='<सारांश>'; Company='<कंपनी>';
 	Product='<उत्पाद>'; Copyright='<कॉपीराइट>'; Trademark='<नामकरण>'; Version='<संस्करण>'}]
 	[-Signing @{Certificate='<PFX फ़ाइल पथ>'; Password='<PFX पासवर्ड>'; Thumbprint='<प्रमाणपत्र फ़िंगरप्रिंट>'; Timestamp='<समय चिह्न सर्वर>'}]
-	[-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<भाषा कोड>'] [-ConfigFile] [-help]"
+	[-CheckOnly] [-PreprocessOnly] [-Golf] [-Sandbox] [-NoUpdateCheck] [-Quiet] [-Locale '<भाषा कोड>'] [-ConfigFile] [-help]"
 		PrarmsData = [ordered]@{
 			input          = "PowerShell स्क्रिप्ट फ़ाइल की सामग्री का स्ट्रिंग, ``-Content`` के समान"
 			inputFile      = "परिवर्तित करने के लिए PowerShell स्क्रिप्ट का पथ या URL (फ़ाइल UTF-8 या UTF-16 एन्कोड होनी चाहिए)।"
@@ -242,19 +244,20 @@
 				Virtualize = "ऐप्लिकेशन वर्चुअलाईजेशन सक्रिय कर दिया गया है (x86 रनटाइम को बाध्य करता है)।"
 			}
 			Build          = [ordered]@{
-				Target     = "लक्ष्य रनटाइम संस्करण, डिफ़ॉल्ट रूप से ``'Framework4.0'``; ``'Framework2.0'`` और ``'Core'`` समर्थित हैं। ``'Core'`` PowerShell Core (.NET) निष्पादन योग्य बनाता है (कंपाइल और लक्ष्य मशीन दोनों पर PowerShell Core और .NET आवश्यक; आउटपुट बहुत बड़ा होता है)।"
-				Platform   = "केवल विशेष रनटाइम के लिए कॉम्पाइल करें। संभावित मान हैं ``'AnyCpu'``, ``'x64'``, ``'x86'`` और ``'arm64'`` (arm64 केवल ``'Core'`` के लिए मान्य है)।"
-				Apartment  = "``'STA'`` या ``'MTA'`` मॉडल।"
-				Culture    = "संकलित एक्सीक्यूटेबल फ़ाइल की संस्कृति। अगर निर्दिष्ट नहीं किया गया है, तो वर्तमान उपयोगकर्ता संस्कृति होगी।"
-				Options    = "अतिरिक्त कंपाइलर विकल्प (देखें ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``)।"
-				KeepSource = "डीबगिंग के लिए मददगार जानकारी बनाएं।"
-				Minify     = "कॉम्पाइल से पहले स्क्रिप्ट को छोटा करने के लिए स्क्रिप्ट ब्लॉक।"
-				TempDir    = "अस्थायी फ़ाइलें संग्रहित करने का फ़ोल्डर (डिफ़ॉल्ट रूप से ``%temp%`` में यादृच्छिक फ़ोल्डर)।"
-				ConstEval  = [ordered]@{
+				SyntaxVersion = "CheckOnly के लिए स्थापित PowerShell संस्करण (जैसे 5, 5.1 या 7)। डिफ़ॉल्ट रूप से वर्तमान होस्ट का उपयोग होता है।"
+				Target        = "लक्ष्य रनटाइम संस्करण, डिफ़ॉल्ट रूप से ``'Framework4.0'``; ``'Framework2.0'`` और ``'Core'`` समर्थित हैं। ``'Core'`` PowerShell Core (.NET) निष्पादन योग्य बनाता है (कंपाइल और लक्ष्य मशीन दोनों पर PowerShell Core और .NET आवश्यक; आउटपुट बहुत बड़ा होता है)।"
+				Platform      = "केवल विशेष रनटाइम के लिए कॉम्पाइल करें। संभावित मान हैं ``'AnyCpu'``, ``'x64'``, ``'x86'`` और ``'arm64'`` (arm64 केवल ``'Core'`` के लिए मान्य है)।"
+				Apartment     = "``'STA'`` या ``'MTA'`` मॉडल।"
+				Culture       = "संकलित एक्सीक्यूटेबल फ़ाइल की संस्कृति। अगर निर्दिष्ट नहीं किया गया है, तो वर्तमान उपयोगकर्ता संस्कृति होगी।"
+				Options       = "अतिरिक्त कंपाइलर विकल्प (देखें ``https://msdn.microsoft.com/en-us/library/78f4aasd.aspx``)।"
+				KeepSource    = "डीबगिंग के लिए मददगार जानकारी बनाएं।"
+				Minify        = "कॉम्पाइल से पहले स्क्रिप्ट को छोटा करने के लिए स्क्रिप्ट ब्लॉक।"
+				TempDir       = "अस्थायी फ़ाइलें संग्रहित करने का फ़ोल्डर (डिफ़ॉल्ट रूप से ``%temp%`` में यादृच्छिक फ़ोल्डर)।"
+				ConstEval     = [ordered]@{
 					Enabled = "घोषित करता है कि यह स्क्रिप्ट स्थिरांक नहीं है; स्थिरांक मूल्यांकन छोड़ें।"
 					Timeout = "घोषित करता है कि यह स्थिरांक मूल्यांकन का समय पहले ही समाप्त हो चुका है; समय समाप्त होने की स्थिति जैसा ही फ़ॉलबैक लागू करें।"
 				}
-				Core       = [ordered]@{
+				Core          = [ordered]@{
 					Backend                = "Core एक्सीक्यूटेबल PowerShell कैसे प्राप्त करता है। ``'Shared'`` (डिफ़ॉल्ट) इसे लक्ष्य मशीन की pwsh स्थापना से हल करता है और आउटपुट को छोटा रखता है; ``'Bundled'`` PowerShell SDK (``Microsoft.PowerShell.SDK``) को बंडल करता है, इसलिए लक्ष्य मशीन को pwsh की आवश्यकता नहीं होती और SelfContained/Trimmed/ReadyToRun/InvariantGlobalization/Aot उपलब्ध हो जाते हैं, पर आउटपुट बहुत बड़ा हो जाता है।"
 					TargetOs               = "Core एक्सीक्यूटेबल के लिए लक्ष्य ऑपरेटिंग सिस्टम: ``'Windows'``, ``'Linux'`` या ``'MacOS'`` (डिफ़ॉल्ट: बिल्ड मशीन का OS)। GUI/विंडो आउटपुट केवल ``'Windows'`` के साथ संभव है।"
 					TargetFramework        = "Core एक्सीक्यूटेबल के लिए लक्ष्य .NET फ्रेमवर्क मॉनिकर (उदाहरण ``'net8.0'``)। डिफ़ॉल्ट रूप से बिल्ड मशीन का रनटाइम (Shared) या ``PowerShellVersion`` से मैप किया गया फ्रेमवर्क (Bundled)।"
@@ -267,7 +270,7 @@
 					InvariantGlobalization = "इनवेरिएंट ग्लोबलाइज़ेशन का उपयोग करें, स्व-निहित बिल्ड से ICU लाइब्रेरी हटाएँ (केवल Bundled बैकएंड)। संस्कृति-विशिष्ट स्वरूपण टूट सकता है।"
 					Aot                    = "JIT-रहित बाइनरी के लिए प्रायोगिक Native AOT संकलन (केवल Bundled बैकएंड; ``SelfContained`` आवश्यक)। PowerShell द्वारा उपयोग किया जाने वाला भारी प्रतिबिंब कुछ स्क्रिप्ट तोड़ सकता है।"
 				}
-				DllExports = "नेटिव DLL निर्यात सरणी (स्क्रिप्ट में #_DllExport के समान): प्रत्येक आइटम @{funcName=...; returnType=...; params=@(@{type=...;name=...})} है। केवल Framework4.0 + x86/x64 के साथ काम करता है; AnyCPU स्वतः बिटनेस चुनता है और चेतावनी देता है; arm64/Framework2.0/Core त्रुटि देते हैं। Sandbox मोड में अक्षम।"
+				DllExports    = "नेटिव DLL निर्यात सरणी (स्क्रिप्ट में #_DllExport के समान): प्रत्येक आइटम @{funcName=...; returnType=...; params=@(@{type=...;name=...})} है। केवल Framework4.0 + x86/x64 के साथ काम करता है; AnyCPU स्वतः बिटनेस चुनता है और चेतावनी देता है; arm64/Framework2.0/Core त्रुटि देते हैं। Sandbox मोड में अक्षम।"
 			}
 			Resources      = [ordered]@{
 				Icon        = "एक्सीक्यूटेबल का आइकन; एक फ़ाइल पथ या URL हो सकता है। .exe/.dll के लिए ,<index> जोड़कर संसाधन आइकन चुनें (डिफ़ॉल्ट 0), जैसे shell32.dll,3।"
@@ -285,6 +288,7 @@
 				Thumbprint  = "प्रमाणपत्र फ़िंगरप्रिंट; ``Certificate`` या ``Thumbprint`` में से एक निर्दिष्ट करना आवश्यक है।"
 				Timestamp   = "कोड साइनिंग के लिए उपयोग किए जाने वाले समय चिह्न सर्वर का URL।"
 			}
+			CheckOnly      = "प्रीप्रोसेसिंग के बाद बिना संकलन के सिंटैक्स जाँचें और अज्ञात कमांड की चेतावनी दें। इसे PreprocessOnly पर प्राथमिकता मिलती है।"
 			PreprocessOnly = "इनपुट स्क्रिप्ट को प्रीप्रोसेस करें और इसे संकलित किए बिना वापस करें"
 			Golf           = "गॉल्फ मोड सक्षम करें, संक्षिप्त रूप और सामान्य फ़ंक्शन जोड़ें"
 			Sandbox        = "एक्सट्रा सुरक्षा के साथ स्क्रिप्ट को कॉम्पाइल करें, स्थानीय फ़ाइलों की पहुँच को टालें"
@@ -358,6 +362,8 @@ ps12exeGUI [[-PS1File] '<स्क्रिप्ट फाइल>'] [-Locale '<
 		MinifyerError                             = "छोटा करने वाला त्रुटि: {0}"
 		MinifyerFailedUsingOriginalScript         = "छोटा करने वाला विफल, मूल स्क्रिप्ट का उपयोग करना।"
 		TempFileMissing                           = "अस्थायी फ़ाइल {0} नहीं मिली!"
+		SyntaxCheckPassed                         = "PowerShell {0} सिंटैक्स जाँच सफल रही।"
+		SyntaxVersionUnavailable                  = "PowerShell {0} अमान्य या अनुपलब्ध है।"
 		PreprocessOnlyDone                        = "इनपुट स्क्रिप्ट को प्रीप्रोसेस करना पूर्ण हुआ"
 		InvalidResourceParam                      = "पैरामीटर -Resources में एक अमान्य कुंजी है: {0}"
 		InputSyntaxError                          = "स्क्रिप्ट में वाक्य रचना त्रुटि!"

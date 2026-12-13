@@ -28,6 +28,11 @@ Add-Test @{
 		$src = Join-Path $ctx.WorkDir 'inner.ps1'
 		[System.IO.File]::WriteAllText($src, "'self-built-ok'", [System.Text.UTF8Encoding]::new($true))
 		$out = Join-Path $ctx.WorkDir 'self-built-inner.exe'
+		& $self $src $out -CheckOnly | Out-Null
+		Assert-Equal 0 $LASTEXITCODE '自编译检查合法脚本失败'
+		Assert-False (Test-Path $out) '自编译检查生成了 exe'
+		& $self -Content 'if (' -CheckOnly 2>&1 | Out-Null
+		Assert-Equal 1 $LASTEXITCODE '自编译未传递语法错误退出码'
 		& $self $src $out -NoUpdateCheck | Out-Null
 		Assert-FileExists $out '用自编译的 ps12exe.exe 编译失败'
 		$r = Invoke-ExeCaptureMergedOutput -ExePath $out
