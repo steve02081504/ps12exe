@@ -17,7 +17,8 @@ try {
 	Write-SymboledWelcomeI18n Welcome
 
 	while ($true) {
-		$cmdParams = [System.Collections.ArrayList]::new()
+		$compileParams = @{}
+		$ownedCertPassword = $null
 		Write-TaskbarProgress -Percent 0
 
 		# 输入文件提示
@@ -58,7 +59,7 @@ try {
 				}
 			}
 		} while (-not $inputFile)
-		$cmdParams.Add("-inputFile `"$inputFile`"") | Out-Null
+		$compileParams.inputFile = $inputFile
 		Write-TaskbarProgress -Percent 15
 
 		# 输出文件提示
@@ -70,7 +71,7 @@ try {
 				Write-SymboledErrorI18n OutputFileExtensionError
 				$outputFile += ".exe"
 			}
-			$cmdParams.Add("-outputFile `"$outputFile`"") | Out-Null
+			$compileParams.outputFile = $outputFile
 		}
 		Write-TaskbarProgress -Percent 30
 
@@ -120,7 +121,7 @@ try {
 			} while ($true)
 
 			# 其他资源
-			$resourcePrompts = @{
+			$resourcePrompts = [ordered]@{
 				Title       = $I18n.EnterTitle
 				Description = $I18n.EnterDescription
 				Company     = $I18n.EnterCompany
@@ -149,8 +150,7 @@ try {
 			}
 
 			if ($resources.Count -gt 0) {
-				$resourcesStr = $resources.GetEnumerator() | ForEach-Object { "$($_.Key)='$($_.Value -replace "'", "''")'" } | Join-String -Separator '; '
-				$cmdParams.Add("-Resources @{$resourcesStr}") | Out-Null
+				$compileParams.Resources = $resources
 			}
 		}
 		else {
@@ -162,14 +162,14 @@ try {
 		Write-SymboledQuestionI18n CompileAsGui AdditionalInfoPrompt
 		Write-Host -ForegroundColor Gray $I18n.Prompt -NoNewline
 		if (IsEnable(Read-Host)) {
-			$cmdParams.Add("-App @{Windowed=`$true}") | Out-Null
+			$compileParams.App = @{ Windowed = $true }
 		}
 		Write-TaskbarProgress -Percent 60
 
 		Write-SymboledQuestionI18n RequireAdmin AdditionalInfoPrompt
 		Write-Host -ForegroundColor Gray $I18n.Prompt -NoNewline
 		if (IsEnable(Read-Host)) {
-			$cmdParams.Add("-Os @{Admin=`$true}") | Out-Null
+			$compileParams.Os = @{ Admin = $true }
 		}
 		Write-TaskbarProgress -Percent 70
 
@@ -212,14 +212,16 @@ try {
 					if ($isValid) {
 						$codeSigningParams.Certificate = $certPathInput
 
-						# 证书密码
+						# 证书密码（保持 SecureString，不转为明文）
 						Write-SymboledInfoI18n EnterCertificatePassword
 						Write-Host -ForegroundColor Gray $I18n.Prompt -NoNewline
 						$certPassword = Read-Host -AsSecureString
-						if ($certPassword) {
-							$BSTR = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($certPassword)
-							$codeSigningParams.Password = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($BSTR)
-							[System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($BSTR)
+						if ($certPassword -and $certPassword.Length -gt 0) {
+							$ownedCertPassword = $certPassword
+							$codeSigningParams.Password = $certPassword
+						}
+						elseif ($certPassword) {
+							$certPassword.Dispose()
 						}
 						break
 					}
@@ -242,17 +244,15 @@ try {
 			Write-SymboledInfoI18n EnterTimestampServer
 			Write-Host -ForegroundColor Gray $I18n.Prompt -NoNewline
 			$timestampServer = Read-Host
-			if ($timestampServer) {
-				$codeSigningParams.Timestamp = $timestampServer
-			}
-			else {
-				# 使用默认时间戳服务器
-				$codeSigningParams.Timestamp = "http://timestamp.digicert.com"
-			}
-
 			if ($codeSigningParams.Count -gt 0) {
-				$codeSigningParamsStr = $codeSigningParams.GetEnumerator() | ForEach-Object { "$($_.Key)='$($_.Value -replace "'", "''")'" } | Join-String -Separator '; '
-				$cmdParams.Add("-Signing @{$codeSigningParamsStr}") | Out-Null
+				if ($timestampServer) {
+					$codeSigningParams.Timestamp = $timestampServer
+				}
+				else {
+					# 使用默认时间戳服务器
+					$codeSigningParams.Timestamp = "http://timestamp.digicert.com"
+				}
+				$compileParams.Signing = $codeSigningParams
 			}
 		}
 		else {
@@ -260,23 +260,30 @@ try {
 		}
 		Write-TaskbarProgress -Percent 85
 
-		# 构建并执行命令
-		Write-SymboledProgressI18n BuildingCommand
-		if (Get-Command ps12exe -ErrorAction SilentlyContinue) {
-			$command = "ps12exe " + ($cmdParams -join ' ')
-		}
-		else {
-			$scriptPath = Join-Path $PSScriptRoot '..\..\ps12exe.ps1'
-			$command = "& `"$scriptPath`" " + ($cmdParams -join ' ')
-		}
-
+		# 通过结构化参数 splatting 执行编译（不拼接命令字符串、不回显敏感参数）
 		Write-SymboledProgressI18n ExecutingCommand
-		Write-Host $command
 		Write-TaskbarProgress -Percent 90
 
 		try {
 			Write-TaskbarProgress
-			Invoke-Expression $command
+			$global:LASTEXITCODE = 0
+			try {
+				if (Get-Command ps12exe -ErrorAction SilentlyContinue) {
+					ps12exe @compileParams
+				}
+				else {
+					$scriptPath = Join-Path $PSScriptRoot '..\..\ps12exe.ps1'
+					& $scriptPath @compileParams
+				}
+			}
+			finally {
+				if ($ownedCertPassword) {
+					$ownedCertPassword.Dispose()
+					$ownedCertPassword = $null
+				}
+				# 同模块作用域内调用 ps12exe 会覆写 WriteI18n 的 I18nData，返回后恢复交互模式文案
+				Set-I18nData -I18nData $I18n
+			}
 			if ($LASTEXITCODE -eq 0) {
 				Write-TaskbarProgressClear
 				Write-SymboledSuccessI18n CompileSuccess

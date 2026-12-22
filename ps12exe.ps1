@@ -183,6 +183,8 @@ Param(
 # 是否由父 ps12exe 交接而来（子宿主）通过环境变量传递，不再占用参数；读到即删，避免污染子进程的后续调用。
 $nested = !$CheckOnly -and [bool]$env:PS12EXE_NESTED
 Remove-Item Env:PS12EXE_NESTED -ErrorAction Ignore
+$noOutputCache = [bool]$env:PS12EXE_NO_OUTPUT_CACHE
+Remove-Item Env:PS12EXE_NO_OUTPUT_CACHE -ErrorAction Ignore
 $GuestMode = [bool]$Sandbox
 $GolfMode = [bool]$Golf
 $SkipVersionCheck = $CheckOnly -or $NoUpdateCheck
@@ -238,6 +240,7 @@ $LocalizeData =
 . $PSScriptRoot\src\OutputCache.ps1
 . $PSScriptRoot\src\AsmWarmup.ps1
 . $PSScriptRoot\src\DllExportCompiler.ps1
+. $PSScriptRoot\src\TaskbarProgress.ps1
 Set-I18nData -I18nData $LocalizeData.CompilingI18nData
 function Write-SyntaxDiagnostics($SyntaxErrors, $errorData) {
 	$lastFullText = $null
@@ -696,6 +699,71 @@ $NoResource = -not $resourceParams.Count
 $iconFile = $resourceParams['iconFile']
 $resourceParams.Remove('iconFile')
 
+function Invoke-CodeSigning($CodeSigning, [string]$TargetFile) {
+	if (-not $CodeSigning) { return $true }
+	Write-I18n Host SigningExecutable
+	$disposeCert = $false
+	try {
+		$cert = $null
+		$timestampServer = if ($CodeSigning.TimestampServer) { $CodeSigning.TimestampServer } else { "http://timestamp.digicert.com" }
+
+		if ($CodeSigning.Path) {
+			if ($CodeSigning.Password) {
+				$pfxCmd = Get-Command Get-PfxCertificate -ErrorAction SilentlyContinue
+				if ($pfxCmd -and $pfxCmd.Parameters.ContainsKey('Password')) {
+					$cert = Get-PfxCertificate -FilePath $CodeSigning.Path -Password $CodeSigning.Password
+				}
+				else {
+					# Windows PowerShell 5.1 的 Get-PfxCertificate 不支持 -Password，使用 X509Certificate2 直接接受 SecureString
+					$resolvedCertPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CodeSigning.Path)
+					$cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($resolvedCertPath, $CodeSigning.Password)
+				}
+			}
+			else {
+				$cert = Get-PfxCertificate -FilePath $CodeSigning.Path
+			}
+			$disposeCert = $true
+		}
+		elseif ($CodeSigning.Thumbprint) {
+			$cert = Get-Item "Cert:\CurrentUser\My\$($CodeSigning.Thumbprint)" -ErrorAction SilentlyContinue
+			if (!$cert) {
+				$cert = Get-Item "Cert:\LocalMachine\My\$($CodeSigning.Thumbprint)" -ErrorAction SilentlyContinue
+			}
+		}
+
+		if ($cert) {
+			$signature = Set-AuthenticodeSignature -FilePath $TargetFile -Certificate $cert -TimestampServer $timestampServer -HashAlgorithm SHA256
+			if ($signature.Status -eq 'Valid') {
+				Write-I18n Host ExecutableSignedSuccessfully
+				return $true
+			}
+			else {
+				Write-TaskbarProgressError
+				Write-I18n Warning SigningStatusNotValid @($signature.Status, $signature.StatusMessage)
+				$global:LastExitCode = 1
+				return $false
+			}
+		}
+		else {
+			Write-TaskbarProgressError
+			Write-I18n Error CertificateNotFoundOrInvalidPassword
+			$global:LastExitCode = 1
+			return $false
+		}
+	}
+	catch {
+		Write-TaskbarProgressError
+		Write-I18n Error SigningFailed $_.Exception.Message
+		$global:LastExitCode = 1
+		return $false
+	}
+	finally {
+		if ($disposeCert -and $cert) {
+			$cert.Dispose()
+		}
+	}
+}
+
 # Signing → 内部 CodeSigning
 $CodeSigning = $null
 if ($Signing -and $Signing.Count) {
@@ -742,6 +810,8 @@ else {
 		$Params.Remove("Content")
 		$Params.Remove("inputFile")
 		$Params.Remove("outputFile")
+		# Signing 含 SecureString 密码，绝不序列化进子进程命令行；交由父宿主在编译完成后本地签名。
+		$Params.Remove("Signing")
 		# scriptblock 无法序列化，从 Build 里剔除 Minify 再交给子宿主
 		if ($Params.Build -is [hashtable]) {
 			$BuildForChild = @{}
@@ -764,15 +834,31 @@ else {
 			if (-not ($Params.Build -is [hashtable])) { $Params.Build = @{} }
 			$Params.Build.DllExports = $DllExportList
 		}
-		$CallParam = Get-ArgsString $Params
+		$ParamsFile = [System.IO.Path]::GetTempFileName()
+		try {
+			Export-Clixml -LiteralPath $ParamsFile -InputObject $Params -Depth 8
+			Write-Debug "Starting $HostExe ps12exe via structured Clixml handoff"
 
-		Write-Debug "Starting $HostExe ps12exe with parameters: $CallParam"
-
-		# 子宿主通过环境变量得知自己是被交接来的，不再用 -nested 参数；子进程读到会自行删除，这里调用后也删掉自己的。
-		$env:PS12EXE_NESTED = '1'
-		& $HostExe -NoProfile -Command "&'$PSScriptRoot\ps12exe.ps1' $CallParam; exit `$LastExitCode" | Write-Host
-		$global:LastExitCode = $LASTEXITCODE
-		Remove-Item Env:PS12EXE_NESTED -ErrorAction Ignore
+			# 子宿主通过环境变量得知自己是被交接来的，不再用 -nested 参数；子进程读到会自行删除，这里调用后也删掉自己的。
+			$env:PS12EXE_NESTED = '1'
+			if ($CodeSigning) {
+				# 父宿主待签名：禁止子宿主读写产物缓存，确保待签名二进制由本次编译新鲜产出。
+				$env:PS12EXE_NO_OUTPUT_CACHE = '1'
+			}
+			& $HostExe -NoProfile -File "$PSScriptRoot\src\InvokeNested.ps1" -ScriptPath "$PSScriptRoot\ps12exe.ps1" -ParamsFile $ParamsFile | Write-Host
+			$global:LastExitCode = $LASTEXITCODE
+		}
+		finally {
+			Remove-Item Env:PS12EXE_NESTED -ErrorAction Ignore
+			Remove-Item Env:PS12EXE_NO_OUTPUT_CACHE -ErrorAction Ignore
+			Remove-Item -LiteralPath $ParamsFile -Force -ErrorAction Ignore
+			if (-not $TempDir) {
+				Remove-Item -LiteralPath $TempFile -Force -ErrorAction Ignore
+			}
+		}
+		if ($global:LastExitCode -eq 0 -and $CodeSigning -and (Test-Path -LiteralPath $outputFile -PathType Leaf)) {
+			[void](Invoke-CodeSigning $CodeSigning $outputFile)
+		}
 	}
 	# Windows PowerShell 解析不了 Core 语法，因此 Core 目标必须在解析前交接给 pwsh。
 	if (!$nested -and $isCoreTarget -and ($PSVersionTable.PSEdition -ne "Core")) {
@@ -890,7 +976,6 @@ if (($noConstEval -or $constEvalTimeout) -and (Test-OutputCacheEnabled)) {
 }
 
 . $PSScriptRoot\src\AstAnalyze.ps1
-. $PSScriptRoot\src\TaskbarProgress.ps1
 $AstAnalyzeResult = AstAnalyze $Ast
 Write-Debug "AstAnalyzeResult: $(($AstAnalyzeResult|ConvertTo-Json) -split "\r?\n" -ne '' -join "`n")"
 $FoundCmdlets = @()
@@ -1021,47 +1106,11 @@ try {
 		}
 
 		# 代码签名逻辑
-		if ($CodeSigning) {
-			Write-I18n Host SigningExecutable
-			try {
-				$cert = $null
-				$timestampServer = if ($CodeSigning.TimestampServer) { $CodeSigning.TimestampServer } else { "http://timestamp.digicert.com" }
-
-				if ($CodeSigning.Path) {
-					if ($CodeSigning.Password) {
-						$cert = Get-PfxCertificate -FilePath $CodeSigning.Path -Password $CodeSigning.Password
-					}
-					else {
-						$cert = Get-PfxCertificate -FilePath $CodeSigning.Path
-					}
-				}
-				elseif ($CodeSigning.Thumbprint) {
-					$cert = Get-Item "Cert:\CurrentUser\My\$($CodeSigning.Thumbprint)" -ErrorAction SilentlyContinue
-					if (!$cert) {
-						$cert = Get-Item "Cert:\LocalMachine\My\$($CodeSigning.Thumbprint)" -ErrorAction SilentlyContinue
-					}
-				}
-
-				if ($cert) {
-					$signature = Set-AuthenticodeSignature -FilePath $outputFile -Certificate $cert -TimestampServer $timestampServer -HashAlgorithm SHA256
-					if ($signature.Status -eq 'Valid') {
-						Write-I18n Host ExecutableSignedSuccessfully
-					}
-					else {
-						Write-I18n Warning SigningStatusNotValid $signature.Status $signature.StatusMessage
-					}
-				}
-				else {
-					Write-I18n Error CertificateNotFoundOrInvalidPassword
-				}
-			}
-			catch {
-				Write-TaskbarProgressError
-				Write-I18n Error SigningFailed $_.Exception.Message
-			}
-		}
+		$signOk = Invoke-CodeSigning $CodeSigning $outputFile
 		# 编译成功且最终产物已落盘（含 ExeSinker/签名）后回填产物缓存。
-		Save-OutputCache $OutputCacheKey $outputFile
+		if ($signOk) {
+			Save-OutputCache $OutputCacheKey $outputFile
+		}
 
 	}
 	if (!$nested -and (Test-StdoutRedirected)) {

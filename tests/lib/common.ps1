@@ -36,7 +36,7 @@ $script:BuildComponentPatterns = [ordered]@{
 	common    = @(
 		'ps12exe.ps1', 'ps12exe.psm1', 'ps12exe.psd1',
 		'src/AstAnalyze.ps1', 'src/BuildFrame.ps1', 'src/ConstProgramCheck.ps1',
-		'src/GolfModeHeader.ps1', 'src/InitCompileThings.ps1', 'src/PSObjectToString.ps1',
+		'src/GolfModeHeader.ps1', 'src/InitCompileThings.ps1', 'src/InvokeNested.ps1', 'src/PSObjectToString.ps1',
 		'src/ReadScriptFile.ps1', 'src/predicate.ps1', 'src/GuestUrlGuard.ps1',
 		'src/OutputCache.ps1', 'src/AsmWarmup.ps1', 'src/Lzma.ps1',
 		'src/programFrames/constexpr.cs', 'src/programFrames/CoreHost.cs',
